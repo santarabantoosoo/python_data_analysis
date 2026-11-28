@@ -26,7 +26,7 @@ jobs:
         run: |
           uv run --with marimo --with plotly --with numpy \
             marimo export html-wasm penguins_dashboard.py -o _site --mode run
-          mkdir -p _site/data && cp data/penguins.csv _site/data/
+          cp -r public _site/public
 
       - uses: actions/upload-pages-artifact@v3
         with:

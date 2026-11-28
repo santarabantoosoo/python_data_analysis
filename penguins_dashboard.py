@@ -28,14 +28,15 @@ def _():
 
 
 @app.cell
-async def _(Path, csv, io, sys):
+async def _(Path, csv, io, mo, sys):
+    data_location = mo.notebook_location() / "public" / "penguins.csv"
     if sys.platform == "emscripten":
         from pyodide.http import pyfetch
 
-        response = await pyfetch("data/penguins.csv")
+        response = await pyfetch(str(data_location))
         text = (await response.bytes()).decode("utf-8-sig")
     else:
-        text = (Path(__file__).parent / "data" / "penguins.csv").read_text(encoding="utf-8-sig")
+        text = (Path(__file__).parent / "public" / "penguins.csv").read_text(encoding="utf-8-sig")
 
     numeric = ("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")
     parsed = list(csv.DictReader(io.StringIO(text)))
