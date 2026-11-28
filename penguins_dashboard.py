@@ -33,14 +33,15 @@ async def _(Path, csv, io, sys):
         from pyodide.http import pyfetch
 
         response = await pyfetch("data/penguins.csv")
-        text = (await response.bytes()).decode("utf-8")
+        text = (await response.bytes()).decode("utf-8-sig")
     else:
-        text = (Path(__file__).parent / "data" / "penguins.csv").read_text()
+        text = (Path(__file__).parent / "data" / "penguins.csv").read_text(encoding="utf-8-sig")
 
     numeric = ("bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g")
+    parsed = list(csv.DictReader(io.StringIO(text)))
     rows = [
         {**r, **{k: float(r[k]) for k in numeric}, "year": int(r["year"])}
-        for r in csv.DictReader(io.StringIO(text))
+        for r in parsed
         if r["bill_length_mm"] not in ("", "NA")
     ]
     return (rows,)
