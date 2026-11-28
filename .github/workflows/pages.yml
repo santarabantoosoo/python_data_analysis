@@ -24,7 +24,8 @@ jobs:
 
       - name: Export marimo notebook to WebAssembly
         run: |
-          uv run marimo export html-wasm citibike_dashboard.py -o _site --mode run
+          uv run --with marimo --with polars --with altair --with pandas --with pyarrow --with ipython \
+            marimo export html-wasm citibike_dashboard.py -o _site --mode run
 
       - uses: actions/upload-pages-artifact@v3
         with:
