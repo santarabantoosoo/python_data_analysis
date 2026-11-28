@@ -1,33 +1,40 @@
-# Citi Bike Dashboard · September 2024
+# Palmer Penguins Dashboard
 
-An interactive [marimo](https://marimo.io) dashboard for exploring a sample of
-Citi Bike trips from New York City, September 2024.
+An interactive [marimo](https://marimo.io) dashboard for exploring the Palmer
+Penguins dataset: 344 penguins from three species (Adélie, Chinstrap, Gentoo)
+on three islands in the Palmer Archipelago, Antarctica.
+
+**Live site:** https://santarabantoosoo.github.io/python_data_analysis/
 
 ## Tabs
 
-- **Univariate:** distribution of trip duration, distance, or start hour, with a
-  box plot and rides per weekday.
-- **Bivariate:** scatter plot with a regression line for any two numeric
-  variables, colored by rider or bike type, and a box plot grouped by category.
-- **Multivariate:** correlation heatmap across numeric variables, and a bubble
-  chart of hour × weekday × rider, sized by average trip duration.
+- **Univariate:** distribution of one measurement (bill length, bill depth,
+  flipper length, or body mass) by species, with a box plot and counts by
+  species and sex.
+- **Bivariate:** scatter plot of any two measurements, colored by species,
+  island, or sex, with an overall trend line.
+- **Multivariate:** correlation heatmap across all four measurements, and a
+  scatter of flipper vs bill length, sized by body mass, split by sex.
 
-A filter bar (rider type, bike type, trip length) drives every chart, and a
-comments section at the bottom lets you leave notes on the data.
+Filters for species, island, and body mass apply to every tab.
 
 ## Run it
 
 Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv run marimo run citibike_dashboard.py   # app view
-uv run marimo edit citibike_dashboard.py  # edit mode
+uv run marimo run penguins_dashboard.py   # app view
+uv run marimo edit penguins_dashboard.py  # edit mode
 ```
 
 ## Data
 
-`data/citibike_sample.csv` is a sample of about 7,900 rides drawn from the
-public Citi Bike trip data for September 2024 (source: `s3.amazonaws.com/tripdata`).
-The sample was taken from several points in the monthly file so the dates and
-stations are spread across the month. Rides with missing coordinates were dropped.
-Trips longer than 120 minutes are excluded from the dashboard.
+`data/penguins.csv` is the Palmer Penguins dataset from
+[allisonhorst/palmerpenguins](https://github.com/allisonhorst/palmerpenguins).
+Rows with missing measurements are dropped.
+
+## Deployment
+
+Pushes to `main` run `.github/workflows/pages.yml`, which exports the notebook
+to a WebAssembly app with `marimo export html-wasm` and publishes it to GitHub
+Pages.
