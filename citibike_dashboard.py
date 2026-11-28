@@ -21,11 +21,13 @@ def _():
     import marimo as mo
     import polars as pl
     import altair as alt
+    import io
+    import sys
     from datetime import datetime
     from pathlib import Path
 
-    alt.data_transformers.disable_max_rows()
-    return Path, alt, datetime, mo, pl
+    _ = alt.data_transformers.disable_max_rows()
+    return Path, alt, datetime, io, mo, pl, sys
 
 
 @app.cell
@@ -44,11 +46,15 @@ def _():
 
 
 @app.cell
-def _(Path, haversine, pl):
-    raw = pl.read_csv(
-        Path(__file__).parent / "data" / "citibike_sample.csv",
-        schema_overrides={"start_station_id": pl.Utf8, "end_station_id": pl.Utf8},
-    )
+async def _(Path, haversine, io, pl, sys):
+    schema = {"start_station_id": pl.Utf8, "end_station_id": pl.Utf8}
+    if sys.platform == "emscripten":
+        from pyodide.http import pyfetch
+
+        response = await pyfetch("data/citibike_sample.csv")
+        raw = pl.read_csv(io.BytesIO(await response.bytes()), schema_overrides=schema)
+    else:
+        raw = pl.read_csv(Path(__file__).parent / "data" / "citibike_sample.csv", schema_overrides=schema)
     rides = (
         raw.with_columns(
             pl.col("started_at").str.to_datetime(),
