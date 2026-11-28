@@ -5,6 +5,9 @@
 #     "plotly>=5.0",
 #     "numpy>=1.26",
 # ]
+#
+# [tool.marimo.display]
+# theme = "dark"
 # ///
 
 import marimo
@@ -49,6 +52,91 @@ async def _(Path, csv, io, mo, sys):
 
 
 @app.cell
+def _(mo):
+    css = """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+    :root {
+      --marimo-heading-font: 'Space Grotesk', 'Inter', sans-serif;
+      --marimo-text-font: 'Inter', sans-serif;
+    }
+
+    html, body { background: #0a1122; }
+
+    .pg-hero { padding: 0.1rem 0 0.4rem; }
+    .pg-hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #f2f7ff;
+      margin: 0 0 0.2rem;
+    }
+    .pg-hero .pg-sub { color: #8ea0bf; font-size: 0.95rem; margin: 0; }
+
+    .pg-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      margin: 0.4rem 0 0.2rem;
+    }
+    .pg-metric {
+      background: #111a30;
+      border: 1px solid rgba(148,163,184,0.16);
+      border-left: 3px solid var(--accent, #38bdf8);
+      border-radius: 0.6rem;
+      padding: 0.85rem 1rem;
+    }
+    .pg-metric .pg-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #f2f7ff;
+      line-height: 1.1;
+    }
+    .pg-metric .pg-label { color: #8ea0bf; font-size: 0.8rem; margin-top: 0.2rem; }
+    .pg-metric .pg-cap { color: #64748b; font-size: 0.72rem; margin-top: 0.1rem; }
+
+    .pg-side-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 0.4rem;
+    }
+    </style>
+    """
+    mo.Html(css)
+    return
+
+
+@app.cell
+def _(mo):
+    hero = mo.Html(
+        """
+        <div class="pg-hero">
+          <h1>Palmer Penguins</h1>
+          <p class="pg-sub">344 penguins from three species on three islands in the Palmer Archipelago, Antarctica.</p>
+        </div>
+        """
+    )
+    return (hero,)
+
+
+@app.cell
+def _():
+    measures = {
+        "Bill length (mm)": "bill_length_mm",
+        "Bill depth (mm)": "bill_depth_mm",
+        "Flipper length (mm)": "flipper_length_mm",
+        "Body mass (g)": "body_mass_g",
+    }
+    palette = ["#f59e0b", "#38bdf8", "#c084fc"]
+    return measures, palette
+
+
+@app.cell
 def _(mo, rows):
     species_options = sorted({r["species"] for r in rows})
     island_options = sorted({r["island"] for r in rows})
@@ -61,18 +149,16 @@ def _(mo, rows):
     mass_filter = mo.ui.range_slider(
         start=2500, stop=6500, step=50, value=[2500, 6500], label="Body mass (g)"
     )
-    return island_filter, mass_filter, species_filter
-
-
-@app.cell
-def _(island_filter, mass_filter, mo, species_filter):
-    mo.hstack(
-        [species_filter, island_filter, mass_filter],
-        justify="start",
-        gap=2,
-        wrap=True,
+    sidebar = mo.vstack(
+        [
+            mo.Html('<div class="pg-side-title">Filters</div>'),
+            species_filter,
+            island_filter,
+            mass_filter,
+        ],
+        gap=0.6,
     )
-    return
+    return island_filter, mass_filter, sidebar, species_filter
 
 
 @app.cell
@@ -94,100 +180,119 @@ def _(kept, mo):
     mean_mass = round(sum(r["body_mass_g"] for r in kept) / n) if n else 0
     mean_flipper = round(sum(r["flipper_length_mm"] for r in kept) / n, 1) if n else 0
     female_share = round(100 * sum(r["sex"] == "female" for r in kept) / n, 1) if n else 0
-    mo.hstack(
-        [
-            mo.stat(value=f"{n:,}", label="Penguins", caption="after filters"),
-            mo.stat(value=f"{mean_mass:,} g", label="Avg body mass"),
-            mo.stat(value=f"{mean_flipper} mm", label="Avg flipper length"),
-            mo.stat(value=f"{female_share}%", label="Female", caption="share of penguins"),
-        ],
-        justify="start",
-        gap=3,
-        wrap=True,
+
+    def metric(value, label, caption, accent):
+        cap_html = f'<div class="pg-cap">{caption}</div>' if caption else ""
+        return (
+            f'<div class="pg-metric" style="--accent:{accent}">'
+            f'<div class="pg-value">{value}</div>'
+            f'<div class="pg-label">{label}</div>'
+            f"{cap_html}</div>"
+        )
+
+    metrics = mo.Html(
+        '<div class="pg-metrics">'
+        + metric(f"{n:,}", "Penguins", "after filters", "#38bdf8")
+        + metric(f"{mean_mass:,} g", "Avg body mass", "", "#f59e0b")
+        + metric(f"{mean_flipper} mm", "Avg flipper length", "", "#c084fc")
+        + metric(f"{female_share}%", "Female", "share of penguins", "#94a3b8")
+        + "</div>"
     )
-    return
+    return (metrics,)
 
 
 @app.cell
-def _():
-    measures = {
-        "Bill length (mm)": "bill_length_mm",
-        "Bill depth (mm)": "bill_depth_mm",
-        "Flipper length (mm)": "flipper_length_mm",
-        "Body mass (g)": "body_mass_g",
-    }
-    palette = ["#f59e0b", "#38bdf8", "#c084fc"]
-    return measures, palette
+def _(go, palette):
+    def make_histogram(kept, col, label, species_list, nbins):
+        fig = go.Figure()
+        for idx, sp in enumerate(species_list):
+            fig.add_trace(
+                go.Histogram(
+                    x=[r[col] for r in kept if r["species"] == sp],
+                    name=sp,
+                    nbinsx=nbins,
+                    opacity=0.75,
+                    marker_color=palette[idx % len(palette)],
+                )
+            )
+        fig.update_layout(
+            barmode="overlay",
+            template="plotly_dark",
+            height=340,
+            margin=dict(l=10, r=10, t=30, b=10),
+            xaxis_title=label,
+            yaxis_title="Penguins",
+            legend_title="Species",
+        )
+        return fig
+
+    def make_box(kept, col, label, species_list):
+        fig = go.Figure()
+        for idx, sp in enumerate(species_list):
+            fig.add_trace(
+                go.Box(
+                    x=[r[col] for r in kept if r["species"] == sp],
+                    name=sp,
+                    marker_color=palette[idx % len(palette)],
+                    boxpoints="all",
+                    jitter=0.4,
+                )
+            )
+        fig.update_layout(
+            template="plotly_dark",
+            height=340,
+            showlegend=False,
+            margin=dict(l=10, r=10, t=30, b=10),
+            xaxis_title=label,
+        )
+        return fig
+
+    def make_counts(kept, species_list):
+        fig = go.Figure()
+        for idx, sex in enumerate(("female", "male")):
+            fig.add_trace(
+                go.Bar(
+                    x=species_list,
+                    y=[sum(1 for r in kept if r["species"] == sp and r["sex"] == sex) for sp in species_list],
+                    name=sex.title(),
+                    marker_color=["#94a3b8", "#f472b6"][idx],
+                )
+            )
+        fig.update_layout(
+            barmode="group",
+            template="plotly_dark",
+            height=320,
+            margin=dict(l=10, r=10, t=30, b=10),
+            yaxis_title="Penguins",
+        )
+        return fig
+
+    return make_box, make_counts, make_histogram
 
 
 @app.cell
-def _(measures, mo):
-    numeric_var = mo.ui.dropdown(options=measures, value="Body mass (g)", label="Variable")
+def _(mo):
+    numeric_var = mo.ui.dropdown(
+        options={
+            "Bill length (mm)": "bill_length_mm",
+            "Bill depth (mm)": "bill_depth_mm",
+            "Flipper length (mm)": "flipper_length_mm",
+            "Body mass (g)": "body_mass_g",
+        },
+        value="Body mass (g)",
+        label="Variable",
+    )
     bins = mo.ui.slider(5, 60, value=25, label="Bins")
     return bins, numeric_var
 
 
 @app.cell
-def _(bins, go, kept, mo, numeric_var, palette):
+def _(bins, kept, make_box, make_counts, make_histogram, mo, numeric_var):
     col = numeric_var.value
     species_list = sorted({r["species"] for r in kept})
-    hist = go.Figure()
-    for _i, _sp in enumerate(species_list):
-        hist.add_trace(
-            go.Histogram(
-                x=[r[col] for r in kept if r["species"] == _sp],
-                name=_sp,
-                nbinsx=bins.value,
-                opacity=0.75,
-                marker_color=palette[_i % len(palette)],
-            )
-        )
-    hist.update_layout(
-        barmode="overlay",
-        template="plotly_dark",
-        height=360,
-        margin=dict(l=10, r=10, t=30, b=10),
-        xaxis_title=numeric_var.selected_key,
-        yaxis_title="Penguins",
-    )
-
-    box = go.Figure()
-    for _i, _sp in enumerate(species_list):
-        box.add_trace(
-            go.Box(
-                x=[r[col] for r in kept if r["species"] == _sp],
-                name=_sp,
-                marker_color=palette[_i % len(palette)],
-                boxpoints="all",
-                jitter=0.4,
-            )
-        )
-    box.update_layout(
-        template="plotly_dark",
-        height=360,
-        showlegend=False,
-        margin=dict(l=10, r=10, t=30, b=10),
-        xaxis_title=numeric_var.selected_key,
-    )
-
-    sexes = ["female", "male"]
-    counts = go.Figure()
-    for _i, _sx in enumerate(sexes):
-        counts.add_trace(
-            go.Bar(
-                x=species_list,
-                y=[sum(1 for r in kept if r["species"] == _sp and r["sex"] == _sx) for _sp in species_list],
-                name=_sx.title(),
-                marker_color=["#94a3b8", "#f472b6"][_i],
-            )
-        )
-    counts.update_layout(
-        barmode="group",
-        template="plotly_dark",
-        height=320,
-        margin=dict(l=10, r=10, t=30, b=10),
-        yaxis_title="Penguins",
-    )
+    hist = make_histogram(kept, col, numeric_var.selected_key, species_list, bins.value)
+    box = make_box(kept, col, numeric_var.selected_key, species_list)
+    counts = make_counts(kept, species_list)
 
     univariate_view = mo.vstack(
         [
@@ -203,9 +308,27 @@ def _(bins, go, kept, mo, numeric_var, palette):
 
 
 @app.cell
-def _(measures, mo):
-    x_var = mo.ui.dropdown(options=measures, value="Flipper length (mm)", label="X axis")
-    y_var = mo.ui.dropdown(options=measures, value="Body mass (g)", label="Y axis")
+def _(mo):
+    x_var = mo.ui.dropdown(
+        options={
+            "Bill length (mm)": "bill_length_mm",
+            "Bill depth (mm)": "bill_depth_mm",
+            "Flipper length (mm)": "flipper_length_mm",
+            "Body mass (g)": "body_mass_g",
+        },
+        value="Flipper length (mm)",
+        label="X axis",
+    )
+    y_var = mo.ui.dropdown(
+        options={
+            "Bill length (mm)": "bill_length_mm",
+            "Bill depth (mm)": "bill_depth_mm",
+            "Flipper length (mm)": "flipper_length_mm",
+            "Body mass (g)": "body_mass_g",
+        },
+        value="Body mass (g)",
+        label="Y axis",
+    )
     color_by = mo.ui.dropdown(
         options={"Species": "species", "Island": "island", "Sex": "sex"},
         value="Species",
@@ -218,16 +341,16 @@ def _(measures, mo):
 def _(color_by, go, kept, mo, np, palette, x_var, y_var):
     groups = sorted({r[color_by.value] for r in kept})
     scatter = go.Figure()
-    for _i, _g in enumerate(groups):
-        _subset = [r for r in kept if r[color_by.value] == _g]
+    for idx, group in enumerate(groups):
+        scatter_points = [r for r in kept if r[color_by.value] == group]
         scatter.add_trace(
             go.Scatter(
-                x=[r[x_var.value] for r in _subset],
-                y=[r[y_var.value] for r in _subset],
+                x=[r[x_var.value] for r in scatter_points],
+                y=[r[y_var.value] for r in scatter_points],
                 mode="markers",
-                name=str(_g),
-                marker=dict(color=palette[_i % len(palette)], size=9, opacity=0.8),
-                hovertemplate=f"{_g}<br>%{{x}}, %{{y}}<extra></extra>",
+                name=str(group),
+                marker=dict(color=palette[idx % len(palette)], size=9, opacity=0.8),
+                hovertemplate=f"{group}<br>%{{x}}, %{{y}}<extra></extra>",
             )
         )
     fit_x = np.array([r[x_var.value] for r in kept])
@@ -245,7 +368,7 @@ def _(color_by, go, kept, mo, np, palette, x_var, y_var):
     )
     scatter.update_layout(
         template="plotly_dark",
-        height=420,
+        height=460,
         margin=dict(l=10, r=10, t=30, b=10),
         xaxis_title=x_var.selected_key,
         yaxis_title=y_var.selected_key,
@@ -263,7 +386,7 @@ def _(color_by, go, kept, mo, np, palette, x_var, y_var):
 
 
 @app.cell
-def _(kept, measures, mo, np, go):
+def _(go, kept, measures, mo, np):
     cols = list(measures.values())
     labels = list(measures.keys())
     data = np.array([[r[c] for c in cols] for r in kept])
@@ -290,21 +413,21 @@ def _(kept, measures, mo, np, go):
     )
 
     bubble = go.Figure()
-    for _sp in sorted({r["species"] for r in kept}):
-        for _sx, _symbol in (("female", "circle"), ("male", "diamond")):
-            _subset = [r for r in kept if r["species"] == _sp and r["sex"] == _sx]
+    for sp in sorted({r["species"] for r in kept}):
+        for sex, symbol in (("female", "circle"), ("male", "diamond")):
+            bubble_points = [r for r in kept if r["species"] == sp and r["sex"] == sex]
             bubble.add_trace(
                 go.Scatter(
-                    x=[r["flipper_length_mm"] for r in _subset],
-                    y=[r["bill_length_mm"] for r in _subset],
+                    x=[r["flipper_length_mm"] for r in bubble_points],
+                    y=[r["bill_length_mm"] for r in bubble_points],
                     mode="markers",
-                    name=f"{_sp} · {_sx}",
+                    name=f"{sp} · {sex}",
                     marker=dict(
-                        size=[r["body_mass_g"] / 300 for r in _subset],
-                        symbol=_symbol,
+                        size=[r["body_mass_g"] / 300 for r in bubble_points],
+                        symbol=symbol,
                         opacity=0.7,
                     ),
-                    text=[f"{r['island']}, {r['year']}" for r in _subset],
+                    text=[f"{r['island']}, {r['year']}" for r in bubble_points],
                     hovertemplate="%{text}<br>Flipper %{x} mm, Bill %{y} mm<extra></extra>",
                 )
             )
@@ -338,7 +461,13 @@ def _(bivariate_view, multivariate_view, mo, univariate_view):
             "Multivariate": multivariate_view,
         },
     )
-    tabs
+    return (tabs,)
+
+
+@app.cell
+def _(hero, metrics, mo, sidebar, tabs):
+    main = mo.vstack([hero, metrics, tabs], gap=0.5)
+    mo.hstack([sidebar, main], widths=[1, 3], gap=1, align="start")
     return
 
 
@@ -350,21 +479,7 @@ def _(mo):
         full_width=True,
     )
     author_box = mo.ui.text(placeholder="Your name", label="Name")
-    post = mo.ui.button(label="Post comment", kind="success")
-    return author_box, comment_box, post
-
-
-@app.cell
-def _(author_box, comment_box, mo, post):
-    mo.vstack(
-        [
-            mo.md("## Comments"),
-            mo.hstack([author_box, post], justify="start", gap=2, align="end"),
-            comment_box,
-        ],
-        gap=1,
-    )
-    return
+    return author_box, comment_box
 
 
 @app.cell
@@ -374,18 +489,29 @@ def _(mo):
 
 
 @app.cell
-def _(author_box, comment_box, datetime, get_comments, post, set_comments):
-    if post.value and comment_box.value.strip():
-        set_comments(
-            get_comments()
-            + [
-                {
-                    "author": author_box.value.strip() or "Anonymous",
-                    "text": comment_box.value.strip(),
-                    "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
-                }
-            ]
-        )
+def _(author_box, comment_box, datetime, mo, set_comments):
+    def add_comment(_):
+        if comment_box.value.strip():
+            set_comments(
+                lambda comments: comments
+                + [
+                    {
+                        "author": author_box.value.strip() or "Anonymous",
+                        "text": comment_box.value.strip(),
+                        "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    }
+                ]
+            )
+
+    post = mo.ui.button(label="Post comment", kind="success", on_click=add_comment)
+    mo.vstack(
+        [
+            mo.md("## Comments"),
+            mo.hstack([author_box, post], justify="start", gap=2, align="end"),
+            comment_box,
+        ],
+        gap=1,
+    )
     return
 
 
