@@ -54,3 +54,12 @@ To refresh a notebook from Drive and keep the repo copy output-free, run:
 ```bash
 python scripts/strip_notebook_outputs.py --all
 ```
+
+## Robot Mascot
+
+`robot_mascot/` holds seven ordered Colab lessons: print, variables, functions,
+pandas import + clean, plotly_express, user input, and an end-to-end app.
+
+- Lesson index: [robot_mascot/README.md](robot_mascot/README.md)
+- First lesson: https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/robot_mascot/01_print.ipynb
+- Browsable index: https://santarabantoosoo.github.io/python_data_analysis/robot_mascot/

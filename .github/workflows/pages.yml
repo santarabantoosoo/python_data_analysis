@@ -28,6 +28,7 @@ jobs:
             marimo export html-wasm penguins_dashboard.py -o _site --mode run
           cp -r public _site/public
           cp -r python_5_baneen _site/python_5_baneen
+          cp -r robot_mascot _site/robot_mascot
 
       - uses: actions/upload-pages-artifact@v3
         with:
