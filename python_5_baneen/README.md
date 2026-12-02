@@ -1,8 +1,6 @@
 # Python 5 Baneen
 
-Colab versions of the marimo lessons from
-[Python-teaching-materials](https://github.com/santarabantoosoo/Python-teaching-materials),
-kept in the same lesson/task order.
+Colab versions of the marimo lessons, in the same lesson/task order.
 
 Click a badge, then **Copy to Drive** in Colab to get your own editable copy.
 Notebooks that use marimo widgets install marimo in the first cell.
@@ -62,34 +60,8 @@ Task 2 - Measure performance (correct counter)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l6/a2_task3-keep-going.ipynb)
 Task 3 - Keep going + your limit
 
-## AI Challenge
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/ai-challenge/ai_challenge.ipynb)
-AI challenge
-
-## Incomplete apps (if/else, no loop)
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/incomplete_apps/ai_challenge_if_else.ipynb)
-AI Challenge Mini - single question
-
-## Student projects
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/ai-challenge/4_baneen_projects/osama_project/osama_app.ipynb)
-Osama - geography quiz
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/ai-challenge/4_baneen_projects/albaraa_project/albaraa_app.ipynb)
-Albaraa - math & science quiz
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/ai-challenge/4_baneen_projects/moussa_project/mousa_app.ipynb)
-Mousa - math & psychology quiz
-
-## Marimo UI widgets reference
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/marimo_ui/ui_widgets.ipynb)
-UI widgets gallery
-
 ## Source
 
-Everything above is generated from
+Generated from
 [Python-teaching-materials](https://github.com/santarabantoosoo/Python-teaching-materials)
 with `marimo export ipynb`. Lessons that are not listed are not published yet.

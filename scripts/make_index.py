@@ -52,6 +52,7 @@ def render(folder: Path, title: str) -> str:
 
     body = "\n".join(rows)
     return f"""<!doctype html>
+<!-- generated-by: make_index.py -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -90,6 +91,9 @@ def main(argv: list[str]) -> int:
     folder = Path(argv[1])
     title = argv[2]
     out = folder / "index.html"
+    if out.exists() and "generated-by: make_index.py" not in out.read_text(encoding="utf-8") and "--force" not in argv:
+        print(f"refusing to overwrite hand-written {out} (pass --force)", file=sys.stderr)
+        return 1
     out.write_text(render(folder, title), encoding="utf-8")
     print(f"wrote {out}")
     return 0
