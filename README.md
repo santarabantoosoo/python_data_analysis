@@ -41,8 +41,16 @@ Pages.
 
 ## Python 5 Baneen
 
-`python_5_baneen/` holds an intro Python lesson for beginners: a Colab notebook
-plus a slide deck served from the same Pages site.
+`python_5_baneen/` holds the Colab versions of the marimo lessons: an intro
+lesson plus L4, L5, L6, the AI challenge, incomplete apps, student projects,
+and the marimo UI reference, in the same order as the source notebooks.
 
-- Notebook: https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/Python_First_Steps.ipynb
-- Slides: https://santarabantoosoo.github.io/python_data_analysis/python_5_baneen/
+- Notebook index: [python_5_baneen/README.md](python_5_baneen/README.md)
+- First lesson: https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/Python_First_Steps.ipynb
+- Browsable index: https://santarabantoosoo.github.io/python_data_analysis/python_5_baneen/
+
+To refresh a notebook from Drive and keep the repo copy output-free, run:
+
+```bash
+python scripts/strip_notebook_outputs.py --all
+```
