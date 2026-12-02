@@ -7,12 +7,12 @@ browser. All seven lit wakes the robot.
 Lesson order (each maps to a part):
 
 1. Print - mouth
-2. Variables - torso
+2. Variables - right leg
 3. Functions - left arm
 4. pandas (import and clean) - right arm
 5. plotly_express (visualization) - left leg
-6. Gather user input - eyes
-7. End-to-end app - right leg
+6. Gather user input - hand
+7. End-to-end app - torso
 
 Page: https://santarabantoosoo.github.io/python_data_analysis/robot_mascot/
 
