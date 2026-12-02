@@ -44,5 +44,5 @@ Pages.
 `python_5_baneen/` holds an intro Python lesson for beginners: a Colab notebook
 plus a slide deck served from the same Pages site.
 
-- Notebook: https://colab.research.google.com/drive/1lqW_sbqbO5uvlblVQkJkWd2Re1dQotov
+- Notebook: https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/Python_First_Steps.ipynb
 - Slides: https://santarabantoosoo.github.io/python_data_analysis/python_5_baneen/
