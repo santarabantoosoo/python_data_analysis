@@ -156,23 +156,21 @@
         <rect x="188" y="28" width="44" height="26" rx="8" fill="#475569" stroke="#0f172a" stroke-width="2"/>
         <circle cx="210" cy="28" r="9" fill="#ef4444" stroke="#450a0a" stroke-width="2"/>
         <line x1="210" y="37" x2="210" y="50" stroke="#475569" stroke-width="4"/>
-        <!-- eyes are decoration only now -->
-        <ellipse cx="172" cy="116" rx="24" ry="26" fill="#0f172a" stroke="#082f49" stroke-width="2"/>
-        <ellipse cx="248" cy="116" rx="24" ry="26" fill="#0f172a" stroke="#082f49" stroke-width="2"/>
-        <circle cx="172" cy="118" r="9" fill="#475569"/>
-        <circle cx="248" cy="118" r="9" fill="#475569"/>
       </g>
 
-      <!-- HAND : INPUT -->
-      <g id="part-input" class="part" data-key="input" tabindex="0" aria-label="User input - hand" transform="translate(6,138)">
-        <g stroke="#082f49" stroke-width="2">
-          <rect x="0" y="0" width="7" height="26" rx="3.5" fill="#fbbf24"/>
-          <rect x="9" y="-4" width="7" height="30" rx="3.5" fill="#fbbf24"/>
-          <rect x="18" y="0" width="7" height="26" rx="3.5" fill="#fbbf24"/>
-          <rect x="27" y="4" width="7" height="22" rx="3.5" fill="#fbbf24"/>
-          <rect x="0" y="18" width="34" height="30" rx="10" fill="#fbbf24"/>
-          <rect x="32" y="20" width="8" height="20" rx="4" fill="#f59e0b" transform="rotate(-20 36 30)"/>
+      <!-- EYES : INPUT -->
+      <g id="part-input" class="part" data-key="input" tabindex="0" aria-label="User input - eyes sensors">
+        <g>
+          <ellipse cx="172" cy="118" rx="26" ry="28" fill="#020617" stroke="#082f49" stroke-width="3"/>
+          <ellipse cx="248" cy="118" rx="26" ry="28" fill="#020617" stroke="#082f49" stroke-width="3"/>
+          <circle cx="172" cy="120" r="11" fill="#22d3ee"/>
+          <circle cx="248" cy="120" r="11" fill="#22d3ee"/>
+          <circle cx="175" cy="117" r="4" fill="#fff"/>
+          <circle cx="251" cy="117" r="4" fill="#fff"/>
         </g>
+        <rect x="140" y="150" width="140" height="20" rx="10" fill="#020617" stroke="#22d3ee" stroke-width="2"/>
+        <text class="part-tag" x="210" y="164" text-anchor="middle" fill="#fff">⌨ INPUT : input()</text>
+      </g>
         <text class="part-label" x="0" y="66" font-size="12">✋ INPUT</text>
       </g>
         <rect x="140" y="150" width="140" height="20" rx="10" fill="#020617" stroke="#22d3ee" stroke-width="2"/>

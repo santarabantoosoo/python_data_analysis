@@ -11,7 +11,7 @@ Lesson order (each maps to a part):
 3. Functions - left arm
 4. pandas (import and clean) - right arm
 5. plotly_express (visualization) - left leg
-6. Gather user input - hand
+6. Gather user input - eyes
 7. End-to-end app - torso
 
 Page: https://santarabantoosoo.github.io/python_data_analysis/robot_mascot/
