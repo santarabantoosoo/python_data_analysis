@@ -27,6 +27,7 @@ jobs:
           uv run --with marimo --with plotly --with numpy \
             marimo export html-wasm penguins_dashboard.py -o _site --mode run
           cp -r public _site/public
+          cp -r python_5_baneen _site/python_5_baneen
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -38,3 +38,11 @@ Rows with missing measurements are dropped.
 Pushes to `main` run `.github/workflows/pages.yml`, which exports the notebook
 to a WebAssembly app with `marimo export html-wasm` and publishes it to GitHub
 Pages.
+
+## Python 5 Baneen
+
+`python_5_baneen/` holds an intro Python lesson for beginners: a Colab notebook
+plus a slide deck served from the same Pages site.
+
+- Notebook: https://colab.research.google.com/drive/1lqW_sbqbO5uvlblVQkJkWd2Re1dQotov
+- Slides: https://santarabantoosoo.github.io/python_data_analysis/python_5_baneen/
