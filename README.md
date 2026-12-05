@@ -63,3 +63,10 @@ pandas import + clean, plotly_express, user input, and an end-to-end app.
 - Lesson index: [robot_mascot/README.md](robot_mascot/README.md)
 - First lesson: https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/robot_mascot/01_print.ipynb
 - Browsable index: https://santarabantoosoo.github.io/python_data_analysis/robot_mascot/
+
+## Coddy Tech
+
+`coddy_tech/` holds the class leaderboard: Budzy, Yazeed, Ammar and Hamza,
+lesson progress out of 37 with best overall and best session.
+
+- Leaderboard: https://santarabantoosoo.github.io/python_data_analysis/coddy_tech/
