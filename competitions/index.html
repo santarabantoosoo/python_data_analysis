@@ -306,6 +306,7 @@
           <option value="6-10">6–10</option>
           <option value="11-14">11–14</option>
           <option value="15-18">15–18</option>
+          <option value="15">exactly 15</option>
         </select>
       </label>
 
@@ -664,7 +665,7 @@
     if (state.free && r.cost !== "free") return false;
     if (state.age !== "any") {
       var p = state.age.split("-");
-      var lo = +p[0], hi = +p[1];
+      var lo = +p[0], hi = p.length > 1 ? +p[1] : +p[0];
       if (r.ages[1] < lo || r.ages[0] > hi) return false;
     }
     if (state.q) {
