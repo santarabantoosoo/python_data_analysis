@@ -30,6 +30,7 @@ jobs:
           cp -r python_5_baneen _site/python_5_baneen
           cp -r robot_mascot _site/robot_mascot
           cp -r coddy_tech _site/coddy_tech
+          cp -r competitions _site/competitions
 
       - uses: actions/upload-pages-artifact@v3
         with:

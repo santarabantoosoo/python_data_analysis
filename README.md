@@ -70,3 +70,12 @@ pandas import + clean, plotly_express, user input, and an end-to-end app.
 lesson progress out of 37 with best overall and best session.
 
 - Leaderboard: https://santarabantoosoo.github.io/python_data_analysis/coddy_tech/
+
+## Competitions
+
+`competitions/` lists the Scratch, Python and data-science competitions worth
+entering, with deadlines, age groups, cost and home-schooling rules. The table
+sorts and filters in the browser; the data lives in one array at the top of the
+inline script.
+
+- Competition board: https://santarabantoosoo.github.io/python_data_analysis/competitions/

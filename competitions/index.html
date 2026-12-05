@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitions for K-12 coders · Scratch, Python &amp; data</title>
+<meta name="description" content="Eligible Scratch, Python and data-science competitions for school students, with deadlines, age groups, cost and home-schooling rules.">
+<style>
+  :root{
+    --ink:#0d1526;
+    --ink-2:#33415c;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --paper:#f5f7fb;
+    --card:#ffffff;
+    --scratch:#b45309;
+    --scratch-bg:#fef3c7;
+    --py:#0f766e;
+    --py-bg:#ccfbf1;
+    --both:#4338ca;
+    --both-bg:#e0e7ff;
+    --ok:#15803d;
+    --ok-bg:#dcfce7;
+    --warn:#b45309;
+    --warn-bg:#fef3c7;
+    --bad:#b91c1c;
+    --bad-bg:#fee2e2;
+    --tba:#475569;
+    --tba-bg:#e2e8f0;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(13,21,38,.06), 0 12px 32px -12px rgba(13,21,38,.18);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-feature-settings:"kern" 1;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:
+      radial-gradient(900px 380px at 85% -10%, rgba(20,184,166,.35), transparent 60%),
+      radial-gradient(700px 360px at 5% 110%, rgba(245,158,11,.22), transparent 60%),
+      linear-gradient(160deg,#0b1322 0%,#10233a 55%,#0e2f33 100%);
+    color:#e8eefc;
+    padding:44px 0 86px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(70% 80% at 50% 0%,#000,transparent 85%);
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{
+    font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.16em;text-transform:uppercase;
+    color:#5eead4;margin:0 0 14px;
+  }
+  h1{
+    margin:0 0 14px;
+    font-size:clamp(30px,4.6vw,52px);
+    line-height:1.08;
+    letter-spacing:-.025em;
+    font-weight:800;
+    max-width:20ch;
+  }
+  h1 em{font-style:normal;color:#fcd34d}
+  .lede{margin:0;max-width:62ch;color:#b9c6de;font-size:clamp(15px,1.6vw,18px)}
+
+  /* ---------- stats ---------- */
+  .stats{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;margin:-58px 0 30px;position:relative;z-index:2;
+  }
+  .stat{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .stat .k{
+    font:700 26px/1.1 ui-sans-serif,system-ui,sans-serif;
+    letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .l{font-size:12.5px;color:var(--muted);margin-top:4px;letter-spacing:.01em}
+  .stat.hot .k{color:var(--bad)}
+  .stat.free .k{color:var(--ok)}
+
+  /* ---------- panel ---------- */
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    padding:16px;border-bottom:1px solid var(--line);background:#fcfdff;
+  }
+  .search{position:relative;flex:1 1 240px;min-width:200px}
+  .search input{
+    width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;font:inherit;font-size:14.5px;color:var(--ink);
+  }
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+  .seg{display:flex;background:#eef2f8;border-radius:10px;padding:3px;gap:2px}
+  .seg button{
+    border:0;background:transparent;padding:7px 12px;border-radius:8px;
+    font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;
+    white-space:nowrap;
+  }
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,21,38,.13)}
+  .field{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
+  select{
+    font:inherit;font-size:13.5px;color:var(--ink);
+    padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;
+  }
+  .ghost{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    padding:8px 12px;border-radius:9px;font:inherit;font-size:13.5px;font-weight:600;
+    cursor:pointer;
+  }
+  .ghost:hover{background:#f8fafc;border-color:#cbd5e1}
+  .count{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* ---------- table ---------- */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:980px}
+  caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  thead th{
+    position:sticky;top:0;z-index:1;
+    background:#f8fafc;border-bottom:1px solid var(--line);
+    padding:0;text-align:left;font-size:11.5px;letter-spacing:.09em;
+    text-transform:uppercase;color:var(--muted);font-weight:700;white-space:nowrap;
+  }
+  thead th button{
+    all:unset;display:flex;align-items:center;gap:6px;
+    padding:12px 14px;cursor:pointer;width:100%;box-sizing:border-box;
+  }
+  thead th button:hover{color:var(--ink)}
+  thead th .arrow{opacity:0;font-size:10px;transition:opacity .15s}
+  thead th[aria-sort] .arrow{opacity:1}
+  tbody tr{border-bottom:1px solid #eef2f7;transition:background .12s}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr:hover{background:#fbfdff}
+  td{padding:16px 14px;vertical-align:top}
+  td.name{width:38%}
+  .comp{
+    font-weight:700;font-size:15.5px;line-height:1.25;
+    color:var(--ink);text-decoration:none;letter-spacing:-.01em;
+    border-bottom:1.5px solid #c7d2e2;
+  }
+  .comp:hover{border-color:var(--ink);color:#0b3b6f}
+  .comp:focus-visible,.ghost:focus-visible,.seg button:focus-visible,
+  thead th button:focus-visible,select:focus-visible,.search input:focus-visible{
+    outline:2px solid #0ea5e9;outline-offset:2px;border-radius:4px;
+  }
+  .blurb{margin:7px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  .where{display:block;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .where b{font-weight:600;color:#475569}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 9px;border-radius:999px;
+    font-size:12px;font-weight:700;white-space:nowrap;letter-spacing:.01em;
+  }
+  .chip.scratch{background:var(--scratch-bg);color:var(--scratch)}
+  .chip.python{background:var(--py-bg);color:var(--py)}
+  .chip.both{background:var(--both-bg);color:var(--both)}
+
+  .ages{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sub{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.4}
+
+  .date{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rel{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;margin-top:6px;
+    padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;
+    letter-spacing:.02em;white-space:nowrap;
+  }
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.open{background:var(--ok-bg);color:var(--ok)}
+  .pill.urgent{background:var(--bad-bg);color:var(--bad)}
+  .pill.soon{background:#e0f2fe;color:#0369a1}
+  .pill.warm{background:#fef3c7;color:#92400e}
+  .pill.tba{background:var(--tba-bg);color:var(--tba)}
+  .pill.closed{background:#f1f5f9;color:#94a3b8}
+  .free-tag{color:var(--ok);font-weight:800}
+  .fee-tag{color:var(--warn);font-weight:700}
+
+  .home{display:flex;flex-direction:column;gap:5px;max-width:230px}
+  .home-yes{background:var(--ok-bg);color:var(--ok)}
+  .home-cond{background:var(--warn-bg);color:var(--warn)}
+  .home-school{background:var(--bad-bg);color:var(--bad)}
+  .home-unknown{background:var(--tba-bg);color:var(--tba)}
+  .home small{font-size:12px;color:var(--muted);line-height:1.45}
+
+  .empty{padding:44px 20px;text-align:center;color:var(--muted)}
+  .empty strong{display:block;color:var(--ink);margin-bottom:4px}
+
+  /* ---------- notes ---------- */
+  .notes{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;margin:34px 0 20px}
+  @media (max-width:860px){.notes{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:24px;box-shadow:var(--shadow);
+  }
+  .card h2{
+    margin:0 0 4px;font-size:19px;letter-spacing:-.015em;
+  }
+  .card .kh{margin:0 0 18px;font-size:13px;color:var(--muted)}
+  .hs-item{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 0;border-top:1px dashed var(--line)}
+  .hs-item:first-of-type{border-top:0}
+  .hs-item b{font-size:13.5px;font-weight:700;display:block;margin-bottom:2px}
+  .hs-item p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.5}
+  ul.leftout{margin:0;padding-left:0;list-style:none;font-size:13.5px;color:var(--ink-2)}
+  ul.leftout li{padding:10px 0;border-top:1px dashed var(--line);line-height:1.5}
+  ul.leftout li:first-child{border-top:0;padding-top:0}
+  ul.leftout b{color:var(--ink)}
+  .callout{
+    margin-top:16px;padding:12px 14px;border-radius:12px;
+    background:#fffbeb;border:1px solid #fde68a;font-size:13px;color:#78350f;line-height:1.5;
+  }
+  .callout b{color:#7c2d12}
+
+  footer{
+    margin:26px 0 0;padding:22px 0 42px;border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--muted);
+  }
+  footer p{margin:0 0 6px}
+  footer a{color:#0b3b6f}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:640px){
+    .hero{padding:32px 0 74px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:22px}
+    .stat{padding:12px 14px}
+    .stat .k{font-size:20px}
+    .count{margin-left:0;width:100%}
+  }
+  @media print{
+    body{background:#fff}
+    .hero{background:#fff;color:#000;padding:0 0 12px}
+    .hero::after{display:none}
+    h1{color:#000}
+    .lede,.eyebrow{color:#333}
+    .toolbar,.stats{display:none}
+    .panel,.card{box-shadow:none;border-color:#bbb}
+    .scroll{overflow:visible}
+    table{min-width:0;font-size:10.5pt}
+    thead th{position:static;background:#eee}
+    .blurb{font-size:9pt}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">K-12 · Egypt · 2026–27</p>
+    <h1>Competitions worth <em>entering</em></h1>
+    <p class="lede">
+      Scratched together from every rules page we could read twice. Free where possible,
+      open to students in Egypt, and filtered down from the dozens of “data science
+      competitions” that turn out to be for undergraduates only.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><div class="k" id="stat-total">—</div><div class="l">competitions listed</div></div>
+    <div class="stat free"><div class="k" id="stat-free">—</div><div class="l">free to enter</div></div>
+    <div class="stat hot"><div class="k" id="stat-next">—</div><div class="l" id="stat-next-label">next deadline</div></div>
+    <div class="stat"><div class="k" id="stat-ages">—</div><div class="l">ages covered</div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="table-title">
+    <h2 id="table-title" class="sr-only">Competitions</h2>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search competitions…" aria-label="Search competitions by name or description">
+      </div>
+
+      <div class="seg" role="group" aria-label="Filter by track">
+        <button type="button" data-track="all" aria-pressed="true">All</button>
+        <button type="button" data-track="scratch" aria-pressed="false">Scratch</button>
+        <button type="button" data-track="python" aria-pressed="false">Python &amp; data</button>
+      </div>
+
+      <label class="field">
+        <span>Age</span>
+        <select id="age">
+          <option value="any">any</option>
+          <option value="6-10">6–10</option>
+          <option value="11-14">11–14</option>
+          <option value="15-18">15–18</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <input type="checkbox" id="free">
+        <span>Free only</span>
+      </label>
+
+      <button class="ghost" type="button" id="reset">Reset</button>
+      <button class="ghost" type="button" id="print">Print</button>
+      <span class="count" id="count" role="status" aria-live="polite"></span>
+    </div>
+
+    <div class="scroll">
+      <table id="tbl">
+        <caption>Competitions for school students, with deadlines, age groups, cost and home-schooling eligibility</caption>
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="none"><button type="button" data-sort="name">Competition <span class="arrow" aria-hidden="true">▲</span></button></th>
+            <th scope="col"><button type="button" data-sort="track">Track <span class="arrow" aria-hidden="true">▲</span></button></th>
+            <th scope="col" aria-sort="none"><button type="button" data-sort="ages">Ages <span class="arrow" aria-hidden="true">▲</span></button></th>
+            <th scope="col"><button type="button" data-sort="team">Team <span class="arrow" aria-hidden="true">▲</span></button></th>
+            <th scope="col" aria-sort="none"><button type="button" data-sort="cost">Cost <span class="arrow" aria-hidden="true">▲</span></button></th>
+            <th scope="col" aria-sort="ascending"><button type="button" data-sort="deadline">Deadline <span class="arrow" aria-hidden="true">▲</span></button></th>
+            <th scope="col"><button type="button" data-sort="home">Home-schooling <span class="arrow" aria-hidden="true">▲</span></button></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <noscript>
+        <div class="empty">
+          <strong>This table needs JavaScript to filter and sort.</strong>
+          The full list is in the repo at <code>competitions/index.html</code>.
+        </div>
+      </noscript>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="card">
+      <h2>Home-schooling, one by one</h2>
+      <p class="kh">Read straight from each organisation’s own rules, December 2026.</p>
+      <div id="hs-list"></div>
+      <div class="callout">
+        <b>If you are home-schooled and register as a team:</b> the two that need care are
+        ISLP (a teacher or the national coordinator must enter you) and Wharton (a parent
+        advisor plus written proof of your co-op or online school).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What we left out</h2>
+      <p class="kh">Eligible-looking, but not for this age group or not open to individuals.</p>
+      <ul class="leftout">
+        <li><b>IOAI</b> (Singapore, 4–10 July 2027) — high-school only through national team selection; you cannot enter yourself.</li>
+        <li><b>Egyptian Olympiad in Informatics (EOI)</b> — competitive programming and algorithms, not data analysis, and school-nominated.</li>
+        <li><b>ASA DataFest</b> — undergraduate teams only.</li>
+        <li><b>Kaggle</b> below 13 — the platform bans under-13 accounts outright.</li>
+        <li><b>Technovation / Wharton</b> outside their age bands — 18+ and under-14 respectively.</li>
+      </ul>
+      <div class="callout">
+        <b>Beware look-alikes.</b> The official Scratch Olympiad is
+        <a href="https://creativeprogramming.org/" target="_blank" rel="noopener">creativeprogramming.org</a>.
+        Sites like <code>scratcholympiads.com</code> and <code>scratcholympiads.in</code> are
+        separate, paid operations.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Dates and rules checked <b>5 December 2026</b>. Organisers move things — confirm on the linked site before you register, and check whether Egypt is on that year’s country list.</p>
+    <p>Part of <a href="https://santarabantoosoo.github.io/python_data_analysis/">python_data_analysis</a> · <a href="../python_5_baneen/">Python 5 Baneen lessons</a> · <a href="../robot_mascot/">Robot mascot</a> · <a href="../coddy_tech/">Coddy Tech leaderboard</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DATA = [
+    {
+      id: "wharton",
+      name: "Wharton High School Data Science Competition",
+      url: "https://wsb.wharton.upenn.edu/wharton-data-competition/",
+      blurb: "Real football performance data. Teams build a prediction model and defend it across three phases, with free online modules that teach the data science as you go. The most serious item on this list.",
+      track: "python",
+      agesLabel: "14–18",
+      ages: [14, 18],
+      agesNote: "no younger than 14, no older than 18 at the start",
+      team: "3–5 + advisor",
+      cost: "free",
+      deadline: "2027-01-26",
+      also: "Register by 26 Jan · data 1 Feb · submit 1 Mar",
+      where: "Online, worldwide",
+      home: "cond",
+      homeLabel: "Yes, with conditions",
+      homeShort: "parent advisor + proof of co-op",
+      homeNote: "Explicitly welcomed. A home-school team needs a parent as Advisor and must document its co-op or online school. Paid advisors disqualify the team."
+    },
+    {
+      id: "ikcc",
+      name: "IKCC — World Game Coding Competition",
+      url: "https://www.ikcc.info/",
+      blurb: "Scratch-only, three separate contests a year (game in January, animation in July, open in September). Certificates for every entrant, diplomas and small cash prizes for winners.",
+      track: "scratch",
+      agesLabel: "7–14",
+      ages: [7, 14],
+      agesNote: "bands 7–8 · 9–10 · 11–12 · 13–14",
+      team: "individual",
+      cost: "free",
+      deadline: "2027-01-31",
+      also: "Theme revealed 3 Jan · upload 3–31 Jan",
+      where: "Online, worldwide",
+      home: "yes",
+      homeLabel: "Yes",
+      homeShort: "individual account, no school",
+      homeNote: "Individual entry with a free IKCC account — no school is named on the registration. Egyptian students have entered and placed before.",
+      tip: "Rules forbid starting the project before the theme drops on 3 January. Practise in December, build in January."
+    },
+    {
+      id: "islp",
+      name: "ISLP Statistical Poster Competition",
+      url: "https://iase-web.org/islp-poster-competition-2026-2027",
+      blurb: "Take real data, analyse it, and tell the story on a single poster. National round first, then international; winning posters are shown at the ISI World Statistics Congress in Lusaka. Cash prizes for the top three teams in each category.",
+      track: "python",
+      agesLabel: "9–18",
+      ages: [9, 18],
+      agesNote: "9–12 · 13–15 · 16–18",
+      team: "1–5",
+      cost: "free",
+      deadline: "2027-03-14",
+      also: "Country coordinators submit by 14 Mar",
+      where: "National → international",
+      home: "school",
+      homeLabel: "School route only",
+      homeShort: "teacher or coordinator must enter",
+      homeNote: "Teams are registered by teachers or faculty staff, so a home-schooler needs a teacher or the country coordinator to enter them. Egypt has coordinators (Manal Mostafa, Naglaa Ahmed) but is not yet on the 2026–27 participating list — email early.",
+      tip: "The national deadline can be earlier than 14 March. Italy, for example, closed in November."
+    },
+    {
+      id: "technovation",
+      name: "Technovation Challenge",
+      url: "https://technovationchallenge.org/competition/",
+      blurb: "Teams find a real problem in their community and build a working digital solution — app, website or AI model — supported by a mentor and a free 12-week curriculum. Girls track plus a new co-ed track this season.",
+      track: "python",
+      agesLabel: "8–18",
+      ages: [8, 18],
+      agesNote: "junior, senior and high-school divisions",
+      team: "1–5 + mentor",
+      cost: "free",
+      deadline: "2027-03-11",
+      also: "Register by 11 Mar · submit 5 May",
+      where: "Online, worldwide",
+      home: "yes",
+      homeLabel: "Yes",
+      homeShort: "parent can be the mentor",
+      homeNote: "A mentor is required, but the mentor can be a parent, a neighbour or someone met through a local chapter — not necessarily a teacher. Teams can also join with a virtual mentor."
+    },
+    {
+      id: "scratch-olympiad",
+      name: "International Scratch Olympiad",
+      url: "https://creativeprogramming.org/",
+      blurb: "The official olympiad, running since 2017. Egypt enters through a consolidated national stage; nominations are split by age, from “My world” for 7–8s up to “STREAM-project” for 15–18s.",
+      track: "scratch",
+      agesLabel: "7–18",
+      ages: [7, 18],
+      agesNote: "7–8 · 9–10 · 11–12 · 13–14 · 15–18",
+      team: "individual or group",
+      cost: "free",
+      deadline: null,
+      deadlineNote: "2027 cycle dates TBA",
+      also: "2026 finals finished Nov 2026 — watch the site",
+      where: "National → international",
+      home: "yes",
+      homeLabel: "Yes",
+      homeShort: "individual account, age band",
+      homeNote: "Participants register themselves on the olympiad platform and are judged by age band; grades 1–4 may be helped by an adult.",
+      tip: "creativeprogramming.org is the real one. The similarly named .com and .in sites are paid look-alikes."
+    },
+    {
+      id: "coolest",
+      name: "Coolest Projects online",
+      url: "https://online.coolestprojects.org/cp-online-2027",
+      blurb: "A worldwide showcase rather than a ranking: every entrant gets a certificate and written judge feedback, and favourite projects are highlighted in a June livestream. Scratch, Python, micro:bit, apps, AI — anything digital.",
+      track: "both",
+      agesLabel: "up to 18",
+      ages: [6, 18],
+      agesNote: "any age up to 18",
+      team: "1–5",
+      cost: "free",
+      opens: "2027-01-13",
+      deadline: null,
+      deadlineNote: "Opens 13 Jan 2027",
+      also: "Entries close before the 23 Jun livestream",
+      where: "Online, worldwide",
+      home: "yes",
+      homeLabel: "Yes",
+      homeShort: "parent can register under-13",
+      homeNote: "“Any young person up to age 18, from anywhere.” Under-13s need an adult mentor to submit — a parent is fine."
+    },
+    {
+      id: "robotex",
+      name: "Robotex Egypt — Codex",
+      url: "https://robotex-eg.com/categories",
+      blurb: "Egypt’s national robotics and coding event. Codex covers Scratch/PictoBlox for 6–12s plus Python tracks — AI development, web and mobile — for 10–19s, so both cohorts can travel together.",
+      track: "both",
+      agesLabel: "6–19",
+      ages: [6, 19],
+      agesNote: "Scratch 6–12 · Python/AI 10–19",
+      team: "1–5",
+      cost: "fee",
+      deadline: null,
+      deadlineNote: "July 2027, exact dates TBA",
+      also: "2026 edition ran 17–18 July",
+      where: "Cairo — Carleton College Egypt",
+      home: "unknown",
+      homeLabel: "Not stated",
+      homeShort: "ask the organiser",
+      homeNote: "The rules do not mention home-schooling. Entry normally runs through a school, club or training centre, so ask the organiser before you plan around it.",
+      tip: "Fees vary by category, with early-bird discounts and financial assistance for teams that need it."
+    },
+    {
+      id: "aio",
+      name: "Egyptian AI Olympiad (AIO)",
+      url: "https://mcit.gov.eg/en/Media_Center/Latest_News/News/99122",
+      blurb: "Egypt’s national AI olympiad, now in its fourth edition, for students aged 12 and up. Individual or pairs; the national round feeds the Arab AI Olympiad and the IOAI selection pipeline.",
+      track: "python",
+      agesLabel: "12+",
+      ages: [12, 25],
+      agesNote: "school and university students",
+      team: "1–2",
+      cost: "varies",
+      deadline: null,
+      deadlineNote: "Registration open, dates TBA",
+      also: "Ask your school for the current form",
+      where: "Egypt",
+      home: "unknown",
+      homeLabel: "Not stated",
+      homeShort: "ask the organiser",
+      homeNote: "In practice entries flow through schools and STEM centres. Confirm directly with the organiser whether an individual home-schooled candidate can register.",
+      tip: "The only Egyptian national route on this list — worth it if a student wants an official pathway rather than a portfolio piece."
+    },
+    {
+      id: "kaggle",
+      name: "Kaggle Playground &amp; Getting Started",
+      url: "https://www.kaggle.com/competitions",
+      blurb: "Rolling beginner tabular competitions with public notebooks and a live leaderboard — the closest thing to a gym for pandas and scikit-learn. No deadline pressure, no entry form.",
+      track: "python",
+      agesLabel: "13+",
+      ages: [13, 99],
+      agesNote: "13–16 need parental consent",
+      team: "any",
+      cost: "free",
+      deadline: null,
+      deadlineNote: "Rolling",
+      also: "Join any time",
+      where: "Online, worldwide",
+      home: "yes",
+      homeLabel: "Yes (13+)",
+      homeShort: "13+ with parent consent",
+      homeNote: "Individual accounts. A parent must give consent for ages 13–16; under-13s cannot create an account at all, so use it as a practice ground for the older cohort only."
+    }
+  ];
+
+  var HOME_LABEL = { yes: "home-yes", cond: "home-cond", school: "home-school", unknown: "home-unknown" };
+  var TRACK_LABEL = { scratch: "Scratch", python: "Python &amp; data", both: "Scratch + Python" };
+
+  var tbody = document.getElementById("rows");
+  var qEl = document.getElementById("q");
+  var ageEl = document.getElementById("age");
+  var freeEl = document.getElementById("free");
+  var countEl = document.getElementById("count");
+  var segBtns = Array.prototype.slice.call(document.querySelectorAll(".seg button"));
+  var ths = Array.prototype.slice.call(document.querySelectorAll("thead th"));
+
+  var state = { q: "", track: "all", age: "any", free: false, sort: "deadline", dir: 1 };
+
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function parse(d) {
+    if (!d) return null;
+    var p = d.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function fmt(d) {
+    var dt = parse(d);
+    return dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
+  }
+  function startOfToday() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function daysTo(d) {
+    return Math.round((parse(d) - startOfToday()) / 86400000);
+  }
+
+  function statusOf(r) {
+    var today = startOfToday();
+    if (r.opens && parse(r.opens) > today) {
+      return { label: "Opens " + parse(r.opens).getDate() + " " + MONTHS[parse(r.opens).getMonth()], cls: "soon" };
+    }
+    if (!r.deadline) {
+      return { label: /rolling/i.test(r.deadlineNote || "") ? "Rolling" : "TBA", cls: "tba" };
+    }
+    var d = daysTo(r.deadline);
+    if (d < 0) return { label: "Closed", cls: "closed" };
+    if (d <= 14) return { label: "Closes soon", cls: "urgent" };
+    if (d <= 45) return { label: "Open", cls: "warm" };
+    return { label: "Open", cls: "open" };
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function rowHTML(r) {
+    var st = statusOf(r);
+    var dateCell;
+    if (r.deadline) {
+      var d = daysTo(r.deadline);
+      var rel = d < 0 ? "passed" : d === 0 ? "today" : "in " + d + " day" + (d === 1 ? "" : "s");
+      dateCell =
+        '<span class="date"><time datetime="' + r.deadline + '">' + fmt(r.deadline) + "</time></span>" +
+        '<span class="rel">' + rel + "</span>" +
+        '<span class="pill ' + st.cls + '">' + st.label + "</span>";
+    } else {
+      dateCell =
+        '<span class="date">' + esc(r.deadlineNote) + "</span>" +
+        '<span class="pill ' + st.cls + '">' + st.label + "</span>";
+    }
+
+    var costCell = r.cost === "free"
+      ? '<span class="free-tag">Free</span>'
+      : r.cost === "fee" ? '<span class="fee-tag">Fee</span><span class="sub">varies by category</span>'
+      : '<span class="fee-tag">Varies</span><span class="sub">ask organiser</span>';
+
+    return '<tr>' +
+      '<td class="name">' +
+        '<a class="comp" href="' + r.url + '" target="_blank" rel="noopener">' + r.name +
+          '<span class="sr-only"> (opens in a new tab)</span></a>' +
+        '<p class="blurb">' + esc(r.blurb) + "</p>" +
+        '<span class="where"><b>' + esc(r.where) + "</b></span>" +
+      "</td>" +
+      '<td><span class="chip ' + r.track + '">' + TRACK_LABEL[r.track] + "</span></td>" +
+      '<td><span class="ages">' + esc(r.agesLabel) + '</span><span class="sub">' + esc(r.agesNote) + "</span></td>" +
+      "<td>" + esc(r.team) + "</td>" +
+      "<td>" + costCell + "</td>" +
+      "<td>" + dateCell + (r.also ? '<span class="sub">' + esc(r.also) + "</span>" : "") + "</td>" +
+      '<td><span class="home"><span class="chip ' + HOME_LABEL[r.home] + '">' + esc(r.homeLabel) + "</span>" +
+        '<small>' + esc(r.homeShort) + "</small></span></td>" +
+    "</tr>";
+  }
+
+  function matches(r) {
+    if (state.track !== "all" && r.track !== state.track && r.track !== "both") return false;
+    if (state.free && r.cost !== "free") return false;
+    if (state.age !== "any") {
+      var p = state.age.split("-");
+      var lo = +p[0], hi = +p[1];
+      if (r.ages[1] < lo || r.ages[0] > hi) return false;
+    }
+    if (state.q) {
+      var hay = (r.name + " " + r.blurb + " " + r.where + " " + r.agesNote + " " + r.also).toLowerCase();
+      if (hay.indexOf(state.q) === -1) return false;
+    }
+    return true;
+  }
+
+  function sortVal(r, key) {
+    switch (key) {
+      case "name": return r.name.toLowerCase();
+      case "track": return { scratch: 0, both: 1, python: 2 }[r.track];
+      case "ages": return r.ages[0];
+      case "team": return r.team;
+      case "cost": return r.cost === "free" ? 0 : 1;
+      case "deadline": return r.deadline ? parse(r.deadline).getTime() : Infinity;
+      case "home": return { yes: 0, cond: 1, unknown: 2, school: 3 }[r.home];
+    }
+    return 0;
+  }
+
+  function render() {
+    var rows = DATA.filter(matches);
+    rows.sort(function (a, b) {
+      var x = sortVal(a, state.sort), y = sortVal(b, state.sort);
+      if (x < y) return -1 * state.dir;
+      if (x > y) return 1 * state.dir;
+      return 0;
+    });
+
+    tbody.innerHTML = rows.length
+      ? rows.map(rowHTML).join("")
+      : '<tr><td colspan="7"><div class="empty"><strong>Nothing matches those filters.</strong>Try resetting, or a wider age band.</div></td></tr>';
+
+    countEl.textContent = rows.length + " of " + DATA.length + " shown";
+    ths.forEach(function (th) {
+      var btn = th.querySelector("button");
+      if (!btn) return;
+      if (btn.dataset.sort === state.sort) {
+        th.setAttribute("aria-sort", state.dir === 1 ? "ascending" : "descending");
+        btn.querySelector(".arrow").textContent = state.dir === 1 ? "▲" : "▼";
+      } else {
+        th.removeAttribute("aria-sort");
+        btn.querySelector(".arrow").textContent = "▲";
+      }
+    });
+  }
+
+  function renderNotes() {
+    document.getElementById("hs-list").innerHTML = DATA.map(function (r) {
+      return '<div class="hs-item">' +
+        '<span class="chip ' + HOME_LABEL[r.home] + '">' + esc(r.homeLabel) + "</span>" +
+        "<div><b>" + r.name + "</b><p>" + esc(r.homeNote) + "</p>" +
+        (r.tip ? '<p style="margin-top:4px;color:#7c2d12"><b>Tip:</b> ' + esc(r.tip) + "</p>" : "") +
+        "</div></div>";
+    }).join("");
+  }
+
+  function renderStats() {
+    document.getElementById("stat-total").textContent = DATA.length;
+    document.getElementById("stat-free").textContent = DATA.filter(function (r) { return r.cost === "free"; }).length;
+    document.getElementById("stat-ages").textContent = "6–18";
+
+    var upcoming = DATA.filter(function (r) { return r.deadline && daysTo(r.deadline) >= 0; })
+      .sort(function (a, b) { return parse(a.deadline) - parse(b.deadline); });
+    if (upcoming.length) {
+      var next = upcoming[0], d = daysTo(next.deadline);
+      document.getElementById("stat-next").textContent = d + " day" + (d === 1 ? "" : "s");
+      document.getElementById("stat-next-label").textContent =
+        "until " + next.name.split("—")[0].trim().split(" ").slice(0, 3).join(" ") + " closes";
+    } else {
+      document.getElementById("stat-next").textContent = "—";
+      document.getElementById("stat-next-label").textContent = "no dated deadline open";
+    }
+  }
+
+  qEl.addEventListener("input", function () { state.q = this.value.trim().toLowerCase(); render(); });
+  ageEl.addEventListener("change", function () { state.age = this.value; render(); });
+  freeEl.addEventListener("change", function () { state.free = this.checked; render(); });
+
+  segBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      segBtns.forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      state.track = b.dataset.track;
+      render();
+    });
+  });
+
+  ths.forEach(function (th) {
+    var btn = th.querySelector("button");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var key = btn.dataset.sort;
+      if (state.sort === key) {
+        state.dir *= -1;
+      } else {
+        state.sort = key;
+        state.dir = key === "deadline" ? 1 : 1;
+      }
+      render();
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    state = { q: "", track: "all", age: "any", free: false, sort: "deadline", dir: 1 };
+    qEl.value = ""; ageEl.value = "any"; freeEl.checked = false;
+    segBtns.forEach(function (o) { o.setAttribute("aria-pressed", o.dataset.track === "all" ? "true" : "false"); });
+    render();
+  });
+
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+
+  renderNotes();
+  renderStats();
+  render();
+})();
+</script>
+</body>
+</html>
