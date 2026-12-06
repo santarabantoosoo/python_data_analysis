@@ -10,6 +10,34 @@ Notebooks that use marimo widgets install marimo in the first cell.
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/Python_First_Steps.ipynb)
 Python_First_Steps.ipynb - print, numbers, strings, variables, debugging
 
+## L2 - First steps in Python
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l2/task1-output.ipynb)
+Task 1 - Output (Hello world!)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l2/task2-save-a-name.ipynb)
+Task 2 - Save a name
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l2/task3-more-lines.ipynb)
+Task 3 - More lines
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l2/task4-ask-me.ipynb)
+Task 4 - Ask me! (input)
+
+## L3 - Order matters & how to input numbers
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/a1_task1-order-matters.ipynb)
+A1 Task 1 - Order matters
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/task1-age-calculation.ipynb)
+Task 1 - Age calculation
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/task2-weight-on-the-moon.ipynb)
+Task 2 - Weight on the moon
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/task3-age-in-dog-years.ipynb)
+Task 3 - Age in dog years
+
 ## L4 - Selection basics
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l4/task1-trip-critic.ipynb)
@@ -24,7 +52,10 @@ Task 3 - Eligible to vote
 Money talks: source only (`l4/money-talks.py` in Python-teaching-materials) - it has an
 intentional syntax error, so it cannot be exported to a notebook.
 
-## L5 - People in space & temperature
+## L5 - The weather, people in space & temperature
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l5/a0_task1-the-weather.ipynb)
+A0 Task 1 - The weather (if / elif / else)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l5/task1-people-in-space.ipynb)
 Task 1 - People in space
@@ -62,6 +93,8 @@ Task 3 - Keep going + your limit
 
 ## Source
 
-Generated from
+L4, L5, L6 generated from
 [Python-teaching-materials](https://github.com/santarabantoosoo/Python-teaching-materials)
-with `marimo export ipynb`. Lessons that are not listed are not published yet.
+with `marimo export ipynb`. L2, L3, and the L5 weather task were converted from the
+interactive task HTML worksheets (`boys4_Oct_2026`). Lessons that are not listed are
+not published yet.
