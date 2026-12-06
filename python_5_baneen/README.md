@@ -1,9 +1,9 @@
 # Python 5 Baneen
 
-Colab versions of the marimo lessons, in the same lesson/task order.
+Colab versions of the Python lessons, in the same lesson/task order.
 
 Click a badge, then **Copy to Drive** in Colab to get your own editable copy.
-Notebooks that use marimo widgets install marimo in the first cell.
+Plain Colab notebooks — nothing to install.
 
 ## Python first steps
 
@@ -93,8 +93,8 @@ Task 3 - Keep going + your limit
 
 ## Source
 
-L4, L5, L6 generated from
-[Python-teaching-materials](https://github.com/santarabantoosoo/Python-teaching-materials)
-with `marimo export ipynb`. L2, L3, and the L5 weather task were converted from the
-interactive task HTML worksheets (`boys4_Oct_2026`). Lessons that are not listed are
-not published yet.
+L4, L5, L6 tasks drawn from
+[Python-teaching-materials](https://github.com/santarabantoosoo/Python-teaching-materials).
+L2, L3, and the L5 weather task were converted from the interactive task HTML
+worksheets (`boys4_Oct_2026`). Lessons that are not listed are not published yet.
+All notebooks are plain Colab notebooks.
