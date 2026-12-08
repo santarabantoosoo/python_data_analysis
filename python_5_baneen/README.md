@@ -38,6 +38,9 @@ Task 2 - Weight on the moon
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/task3-age-in-dog-years.ipynb)
 Task 3 - Age in dog years
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/Money_talks.ipynb)
+Money talks - Envelopes with money
+
 ## L4 - Selection basics
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l4/task1-trip-critic.ipynb)
@@ -49,8 +52,8 @@ Task 2 - Favourite number
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l4/task3-eligible-vote.ipynb)
 Task 3 - Eligible to vote
 
-Money talks: source only (`l4/money-talks.py` in Python-teaching-materials) - it has an
-intentional syntax error, so it cannot be exported to a notebook.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l4/Intro_to_Pandas.ipynb)
+Intro to Pandas
 
 ## L5 - The weather, people in space & temperature
 
