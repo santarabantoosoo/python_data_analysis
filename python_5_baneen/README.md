@@ -24,7 +24,7 @@ Task 3 - More lines
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l2/task4-ask-me.ipynb)
 Task 4 - Ask me! (input)
 
-## L3 - Order matters & how to input numbers
+## L3 - Order matters & calculations
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l3/a1_task1-order-matters.ipynb)
 A1 Task 1 - Order matters
