@@ -44,6 +44,9 @@ Pages.
 `python_5_baneen/` holds the Colab versions of the marimo lessons: an intro
 lesson plus L4, L5, L6, the AI challenge, incomplete apps, student projects,
 and the marimo UI reference, in the same order as the source notebooks.
+`python_5_baneen/l7/` is the Plotly & Dash DataCamp track: eight chapter
+notebooks (plus a start-here index) with bundled datasets and unsolved
+exercises.
 
 - Notebook index: [python_5_baneen/README.md](python_5_baneen/README.md)
 - First lesson: https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/Python_First_Steps.ipynb

@@ -94,6 +94,40 @@ Task 2 - Measure performance (correct counter)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l6/a2_task3-keep-going.ipynb)
 Task 3 - Keep going + your limit
 
+## L7 - Plotly & Dash (DataCamp track)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/00-start-here.ipynb)
+Start here - track overview and links
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c1-ch1-introduction-to-plotly.ipynb)
+C1 Ch1 - Introduction to Plotly
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c1-ch2-customizing-plots.ipynb)
+C1 Ch2 - Customizing plots
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c1-ch3-advanced-customization.ipynb)
+C1 Ch3 - Advanced customization
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c1-ch4-advanced-interactivity.ipynb)
+C1 Ch4 - Advanced interactivity
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c2-ch1-from-plotly-to-dash.ipynb)
+C2 Ch1 - From Plotly to Dash
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c2-ch2-styling-dash-apps.ipynb)
+C2 Ch2 - Styling Dash apps
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c2-ch3-interactivity-with-callbacks-and-components.ipynb)
+C2 Ch3 - Interactivity with callbacks and components
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c2-ch4-advanced-dash-apps.ipynb)
+C2 Ch4 - Advanced Dash apps
+
+Each notebook loads its datasets from `l7/data/` (with the original DataCamp
+URLs as fallback) and leaves every exercise unsolved for the student.
+Matching PowerPoint decks (converted from the DataCamp chapter slides) are
+kept with the lesson materials outside the repo.
+
 ## Source
 
 L4, L5, L6 tasks drawn from
