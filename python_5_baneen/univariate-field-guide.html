@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive lesson in univariate analysis: read 1000 rows by eye, compute the five-number summary, then see the data with plots.">
+<meta name="theme-color" content="#12243A">
+<title>One Column at a Time — a univariate field guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12243A; --soft:#40536B; --paper:#F6F5F0; --paper2:#EDECE5;
+  --line:#C6CFD0; --blue:#3E7FC4; --blue-l:#DCEAF6; --orange:#DF8336;
+  --orange-l:#F8E6D4; --green:#2F8F57; --amber:#E8B44A; --red:#C8453B;
+  --shadow:0 8px 26px rgba(18,36,58,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:400 16px/1.65 'IBM Plex Sans',system-ui,sans-serif;}
+h1,h2,h3,h4{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit}
+code{font-family:'IBM Plex Mono',monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 30px}
+
+/* hero */
+.hero{background:#0E1C2C;color:#F2F5F4;position:relative;overflow:hidden;
+  background-image:radial-gradient(rgba(255,255,255,.09) .7px,transparent .7px);
+  background-size:22px 22px;}
+.hero-inner{padding:64px 0 54px;position:relative;z-index:1}
+.kicker{font:600 12px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--amber);margin-bottom:18px}
+.hero h1{font-size:clamp(42px,7vw,88px);letter-spacing:-.05em;margin-bottom:16px}
+.hero h1 span{color:var(--amber)}
+.hero p{max-width:660px;font-size:clamp(16px,2vw,20px);color:#C9D6E0;margin:0}
+.hero-note{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.pill{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;
+  font-size:13px;color:#DCE7EE;background:rgba(255,255,255,.05)}
+
+/* sticky nav */
+.stepnav{position:sticky;top:0;z-index:40;background:rgba(246,245,240,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.stepnav-inner{max-width:1240px;margin:0 auto;padding:10px 30px;display:flex;align-items:center;
+  gap:10px;flex-wrap:wrap}
+.stepnav a{text-decoration:none;color:var(--soft);font-weight:600;font-size:14px;
+  padding:7px 12px;border-radius:8px;transition:.15s}
+.stepnav a.active{background:var(--ink);color:#fff}
+.stepnav a:hover:not(.active){background:var(--paper2)}
+.nav-spacer{flex:1}
+.navbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;
+  cursor:pointer;color:var(--ink);font-size:13px;font-weight:600}
+.navbtn:hover{border-color:var(--ink)}
+
+/* steps */
+main{padding:46px 0 90px}
+.step{scroll-margin-top:70px;margin-bottom:78px}
+.step-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px}
+.stepno{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font:700 22px 'Space Grotesk',sans-serif}
+.step-head h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em}
+.step-head p{color:var(--soft);margin:6px 0 0;max-width:760px}
+.tag{display:inline-block;font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--green);background:#E4F1E9;border-radius:6px;padding:5px 9px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;background:#FBFAF7}
+.card-h h3{font-size:17px}
+.card-b{padding:18px}
+
+/* data table */
+.table-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.table-tools input,.table-tools select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.table-tools input{flex:1;min-width:150px}
+.count-badge{font:500 12px 'IBM Plex Mono',monospace;color:var(--soft);background:var(--paper2);
+  border-radius:6px;padding:6px 9px;white-space:nowrap}
+.table-scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+thead th{position:sticky;top:0;background:var(--ink);color:#fff;text-align:left;padding:10px 14px;
+  font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;cursor:pointer;user-select:none;z-index:2}
+thead th span{opacity:.6;font-size:10px;margin-left:4px}
+tbody td{padding:6px 14px;border-bottom:1px solid #ECF0F1}
+tbody tr:nth-child(even){background:#F8FAFA}
+tbody tr:hover{background:var(--blue-l)}
+td.num{text-align:right;font-family:'IBM Plex Mono',monospace}
+.tag-f{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--blue-l);color:#1E5C99;font-size:12px;font-weight:600}
+.tag-m{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--orange-l);color:#9A5418;font-size:12px;font-weight:600}
+
+/* guesses */
+.guess-q{margin-bottom:18px}
+.guess-q:last-child{margin-bottom:0}
+.guess-q label{display:block;font-weight:600;margin-bottom:8px}
+.guess-q .sub{font-weight:400;color:var(--soft);font-size:13px;margin-top:2px}
+.gbtn-row{display:flex;gap:10px}
+.gbtn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px;
+  cursor:pointer;font-weight:600;transition:.15s}
+.gbtn:hover{border-color:var(--ink)}
+.gbtn.sel{border-color:var(--blue);background:var(--blue-l);color:#1E5C99}
+.slider-row{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--blue)}
+.age-out{font:600 20px 'IBM Plex Mono',monospace;min-width:52px;text-align:right}
+.lockrow{display:flex;gap:10px;margin-top:10px;align-items:center}
+.btn{border:0;border-radius:10px;padding:11px 18px;cursor:pointer;font-weight:700;transition:.15s}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#1B3350}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-amber{background:var(--amber);color:#3A2A06}
+.btn-amber:hover{filter:brightness(1.05)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:13px;color:var(--soft);margin:8px 0 0;min-height:20px}
+.hint.good{color:var(--green);font-weight:600}
+.reveal-box{margin-top:16px;padding:16px;border-radius:12px;background:#F0F6FB;border:1px solid #C6DFF2}
+.reveal-box h4{margin-bottom:6px;font-size:16px}
+
+/* stat cards */
+.cards5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:820px){.cards5{grid-template-columns:repeat(2,1fr)}}
+.statcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;
+  text-align:center;cursor:pointer;min-height:104px;transition:.15s;position:relative}
+.statcard:hover{border-color:var(--green);transform:translateY(-2px)}
+.statcard .lab{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+.statcard .val{font:700 30px 'Space Grotesk',sans-serif;margin-top:8px;color:var(--green)}
+.statcard .val.locked{color:#B9C4CC;letter-spacing:.15em}
+.statcard .cap{font-size:11px;color:var(--soft);margin-top:4px}
+.statcard.revealed{background:#F3FAF5;border-color:var(--green)}
+.extra-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.extra{background:var(--paper2);border-radius:10px;padding:10px 14px;font-size:14px}
+.extra b{font-family:'IBM Plex Mono',monospace;font-size:16px}
+
+/* number line */
+.numline-wrap{margin-top:8px}
+.numline{position:relative;height:78px;margin:26px 4px 6px}
+.nl-track{position:absolute;top:34px;left:0;right:0;height:10px;border-radius:6px;
+  background:linear-gradient(90deg,#E4F1E9 0 25%,#CDE7D6 25% 50%,#E4F1E9 50% 75%,#CDE7D6 75% 100%)}
+.nl-mark{position:absolute;top:18px;width:2px;height:42px;background:var(--ink);transform:translateX(-1px)}
+.nl-mark i{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:600 11px 'IBM Plex Mono',monospace;color:var(--ink);white-space:nowrap;font-style:normal}
+.nl-mark small{position:absolute;top:46px;left:50%;transform:translateX(-50%);font:600 11px 'IBM Plex Mono',monospace;color:var(--soft)}
+.nl-mean{position:absolute;top:29px;width:14px;height:14px;background:var(--orange);border:2px solid #fff;
+  border-radius:50%;transform:translateX(-7px);box-shadow:0 0 0 2px var(--orange)}
+.nl-mean i{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font:600 11px 'IBM Plex Mono',monospace;color:#9A5418;white-space:nowrap;font-style:normal}
+
+/* gender split */
+.split-bar{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:10px 0}
+.split-f{background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;transition:width .6s}
+.split-m{background:var(--orange);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;transition:width .6s}
+.split-legend{display:flex;gap:18px;font-size:14px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dot.f{background:var(--blue)}.dot.m{background:var(--orange)}
+.compare{margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:#FBFAF7;font-size:14px}
+.compare b{color:var(--green)}
+
+/* charts */
+.chart-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ctab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;cursor:pointer;font-weight:600;transition:.15s}
+.ctab:hover{border-color:var(--ink)}
+.ctab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chart-panel{padding:8px 14px 16px}
+.chart-panel canvas{width:100%;height:330px;display:block}
+.chart-note{font-size:13px;color:var(--soft);margin:4px 4px 0;border-left:3px solid var(--amber);padding-left:10px}
+.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 4px 4px;font-size:13px}
+.controls label{display:flex;align-items:center;gap:8px;font-weight:600}
+.controls input[type=range]{width:150px}
+.controls input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+.chart-value{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--blue);min-width:26px;text-align:right}
+
+/* quiz */
+.quiz-item{padding:14px 0;border-bottom:1px solid var(--line)}
+.quiz-item:last-child{border-bottom:0}
+.quiz-q{font-weight:600;margin-bottom:9px}
+.quiz-opts{display:flex;gap:8px;flex-wrap:wrap}
+.qopt{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:14px}
+.qopt:hover{border-color:var(--ink)}
+.qopt.ok{background:#E4F1E9;border-color:var(--green);color:#1E6B3C;font-weight:700}
+.qopt.no{background:#FBE9E8;border-color:var(--red);color:#9C2F27}
+.qfb{font-size:13px;margin-top:7px;color:var(--soft);min-height:18px}
+.score{margin-top:12px;font-weight:700;color:var(--green)}
+
+/* continue */
+.continue{display:flex;justify-content:flex-end;margin-top:22px}
+.footnote{color:var(--soft);font-size:13px;text-align:center;padding:30px 0 60px;border-top:1px solid var(--line)}
+
+/* guide spotlight */
+#spot{position:fixed;border:3px dashed var(--amber);border-radius:14px;pointer-events:none;z-index:60;
+  animation:pulse 1.4s ease-in-out infinite;box-shadow:0 0 0 6px rgba(232,180,74,.15)}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+#spotLabel{position:fixed;z-index:61;pointer-events:none;background:var(--ink);color:#fff;
+  padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;max-width:250px;
+  box-shadow:var(--shadow)}
+#tip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:#fff;
+  padding:7px 10px;border-radius:8px;font:500 12px 'IBM Plex Mono',monospace;white-space:nowrap;
+  box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="kicker">Univariate analysis · a guided lesson</div>
+    <h1>One column<br>at a <span>time.</span></h1>
+    <p>You have 1,000 rows and just two columns — <b>Gender</b> and <b>Age</b>. How do you make sense of a column you cannot possibly read line by line? Follow three steps: guess by eye, compute the five numbers, then see it with a plot.</p>
+    <div class="hero-note">
+      <span class="pill">1,000 rows</span>
+      <span class="pill">2 columns</span>
+      <span class="pill">3 steps</span>
+      <span class="pill">5 plots</span>
+    </div>
+  </div>
+</header>
+
+<nav class="stepnav">
+  <div class="stepnav-inner">
+    <a href="#step1" data-nav="step1" class="active">1 · Read by eye</a>
+    <a href="#step2" data-nav="step2">2 · Five numbers</a>
+    <a href="#step3" data-nav="step3">3 · See it</a>
+    <a href="#quiz">Quick check</a>
+    <span class="nav-spacer"></span>
+    <button id="guideToggle" class="navbtn" type="button">Guide: on</button>
+    <button id="resetBtn" class="navbtn" type="button">Reset lesson</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- STEP 1 -->
+  <section id="step1" class="step">
+    <div class="step-head">
+      <div class="stepno">1</div>
+      <div>
+        <span class="tag">Step 1 · raw data</span>
+        <h2>First, try to read it by eye</h2>
+        <p>Scroll the table. Then make two guesses <i>before</i> any calculation. With 1,000 rows you will feel how unreliable the eye is — that is the point.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h">
+          <h3>The dataset · 1,000 rows</h3>
+          <span class="count-badge" id="rowCount">showing 1,000 / 1,000</span>
+        </div>
+        <div class="card-b">
+          <div class="table-tools">
+            <input id="search" type="search" placeholder="Filter: male, female, or an age…" aria-label="Filter rows">
+            <select id="sortSel" aria-label="Sort by">
+              <option value="">Sort…</option>
+              <option value="gender">Gender A→Z</option>
+              <option value="gender-d">Gender Z→A</option>
+              <option value="age">Age young→old</option>
+              <option value="age-d">Age old→young</option>
+            </select>
+          </div>
+          <div class="table-scroll" id="tableScroll">
+            <table>
+              <thead><tr><th id="thRow">#</th><th data-col="gender">Gender <span>↕</span></th><th data-col="age" style="text-align:right">Age <span>↕</span></th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <p class="hint">Tip: sort by age and scan the ends — still no clear “typical” value, is there?</p>
+        </div>
+      </div>
+
+      <div class="card" id="guess-panel">
+        <div class="card-h"><h3>Your two guesses</h3></div>
+        <div class="card-b">
+          <div class="guess-q">
+            <label>Which gender is more common?
+              <div class="sub">One quick look is all you get.</div>
+            </label>
+            <div class="gbtn-row">
+              <button class="gbtn" data-guess="Female" type="button">Female</button>
+              <button class="gbtn" data-guess="Male" type="button">Male</button>
+            </div>
+          </div>
+          <div class="guess-q">
+            <label for="ageGuess">What is a “typical” age?
+              <div class="sub">Drag, then lock it in.</div>
+            </label>
+            <div class="slider-row">
+              <input id="ageGuess" type="range" min="18" max="88" value="40">
+              <span class="age-out" id="ageOut">40</span>
+            </div>
+            <div class="lockrow">
+              <button id="lockAge" class="btn btn-ghost" type="button">Lock age guess</button>
+              <span class="hint" id="lockHint" style="margin:0"></span>
+            </div>
+          </div>
+          <button id="btnReveal1" class="btn btn-amber" type="button" disabled>Reveal check →</button>
+          <div id="reveal1" class="reveal-box" hidden>
+            <h4>How did your eye do?</h4>
+            <div id="reveal1body"></div>
+            <p class="hint" style="margin-top:10px">Counting and averaging 1,000 rows in your head is hopeless. We need <b>summary statistics</b> next.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="continue" id="toStep2"><a class="btn btn-primary" href="#step2" data-goto="step2">Continue: the five numbers →</a></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step2" class="step">
+    <div class="step-head">
+      <div class="stepno">2</div>
+      <div>
+        <span class="tag">Step 2 · summary stats</span>
+        <h2>Squeeze the column into five numbers</h2>
+        <p>Tap each card to reveal it. The <b>five-number summary</b> — min, Q1, median, Q3, max — describes the whole spread in one breath.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h">
+          <h3>Age · the five-number summary</h3>
+          <button id="revealAll" class="navbtn" type="button">Reveal all</button>
+        </div>
+        <div class="card-b">
+          <div class="cards5" id="cards5"></div>
+          <div class="extra-stats" id="extraStats"></div>
+          <div class="numline-wrap">
+            <p class="hint" style="margin:16px 0 0">Where those numbers sit on the age axis (orange dot = mean):</p>
+            <div class="numline" id="numline"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Gender · distribution</h3></div>
+        <div class="card-b">
+          <p class="hint" style="margin:0 0 4px">For a categorical column, “summary” means counts and shares.</p>
+          <div class="split-bar">
+            <div class="split-f" id="splitF"></div>
+            <div class="split-m" id="splitM"></div>
+          </div>
+          <div class="split-legend" id="splitLegend"></div>
+          <div class="compare" id="compareBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="continue" id="toStep3"><a class="btn btn-primary" href="#step3" data-goto="step3">Continue: see it →</a></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step3" class="step">
+    <div class="step-head">
+      <div class="stepno">3</div>
+      <div>
+        <span class="tag">Step 3 · graphs</span>
+        <h2>Now see it</h2>
+        <p>A picture answers in a glance what numbers answer with effort. Use the right plot for the right kind of column. Hover a plot for details.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h3>Choose a plot</h3>
+        <span class="count-badge">categorical → bar · continuous → the rest</span>
+      </div>
+      <div class="card-b">
+        <div class="chart-tabs" id="chart-tabs">
+          <button class="ctab active" data-chart="bar" type="button">Bar (Gender)</button>
+          <button class="ctab" data-chart="hist" type="button">Histogram (Age)</button>
+          <button class="ctab" data-chart="kde" type="button">KDE (Age)</button>
+          <button class="ctab" data-chart="box" type="button">Box plot (Age)</button>
+          <button class="ctab" data-chart="violin" type="button">Violin (Age)</button>
+        </div>
+
+        <div class="chart-panel" id="panel-bar">
+          <canvas id="cvBar" aria-label="Bar chart of gender counts"></canvas>
+          <p class="chart-note"><b>Bar chart</b> — for a categorical column. Bar height = how many rows. Answers: “male or female, more common?”</p>
+        </div>
+
+        <div class="chart-panel" id="panel-hist" hidden>
+          <div class="controls">
+            <label>Bins <input id="bins" type="range" min="5" max="40" value="14"><span class="chart-value" id="binsVal">14</span></label>
+            <label><input id="overlay" type="checkbox"> overlay KDE</label>
+          </div>
+          <canvas id="cvHist" aria-label="Histogram of ages"></canvas>
+          <p class="chart-note"><b>Histogram</b> — ages grouped into bins. Shows the shape of the distribution: where values pile up, and the tail. Too few bins hides detail; too many is noisy.</p>
+        </div>
+
+        <div class="chart-panel" id="panel-kde" hidden>
+          <div class="controls">
+            <label>Smoothness <input id="bw" type="range" min="0.5" max="2.5" step="0.1" value="1"><span class="chart-value" id="bwVal">1.0×</span></label>
+          </div>
+          <canvas id="cvKde" aria-label="Kernel density estimate of ages"></canvas>
+          <p class="chart-note"><b>KDE</b> — a smooth curve estimating the density. It reveals the two humps (young adults and older adults) that a histogram can blur. More smoothing = fewer, broader bumps.</p>
+        </div>
+
+        <div class="chart-panel" id="panel-box" hidden>
+          <canvas id="cvBox" aria-label="Box plot of ages"></canvas>
+          <p class="chart-note"><b>Box plot</b> — the five numbers drawn: box = Q1→Q3, line = median, whiskers = the rest within 1.5×IQR, dots = possible outliers. Compact and great for comparison.</p>
+        </div>
+
+        <div class="chart-panel" id="panel-violin" hidden>
+          <div class="controls">
+            <label>Smoothness <input id="bw2" type="range" min="0.5" max="2.5" step="0.1" value="1"><span class="chart-value" id="bw2Val">1.0×</span></label>
+          </div>
+          <canvas id="cvViolin" aria-label="Violin plot of ages"></canvas>
+          <p class="chart-note"><b>Violin</b> — a KDE turned sideways and mirrored, with the box inside. It shows both the summary <i>and</i> the full shape — including the two humps.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="step">
+    <div class="step-head">
+      <div class="stepno">?</div>
+      <div>
+        <span class="tag">Quick check</span>
+        <h2>Did it stick?</h2>
+        <p>Three questions. Click an answer to check it instantly.</p>
+      </div>
+    </div>
+    <div class="card"><div class="card-b" id="quizBody"></div></div>
+  </section>
+
+  <p class="footnote">One Column at a Time · a self-contained lesson — no install, no server, works offline. Data is generated from a fixed seed, so the numbers never change.</p>
+</main>
+
+<div id="spot" hidden></div>
+<div id="spotLabel" hidden></div>
+<div id="tip" hidden></div>
+
+<script>
+"use strict";
+/* ---------------------------------------------------------------- data */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(20261213);
+function gauss(){
+  const u1 = Math.max(rng(), 1e-12), u2 = rng();
+  return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+}
+const DATA = Array.from({length:1000}, (_,i)=>{
+  const gender = rng() < 0.55 ? 'Female' : 'Male';
+  const mix = rng();
+  let age = mix < 0.75 ? 34 + gauss()*7 : 58 + gauss()*9;
+  age = Math.round(Math.min(88, Math.max(18, age)));
+  return {i:i+1, gender, age};
+});
+
+const ages = DATA.map(d=>d.age).sort((a,b)=>a-b);
+function quantile(sorted, p){
+  const idx=(sorted.length-1)*p, lo=Math.floor(idx), hi=Math.ceil(idx);
+  return lo===hi ? sorted[lo] : sorted[lo]+(sorted[hi]-sorted[lo])*(idx-lo);
+}
+const n = ages.length;
+const sum = ages.reduce((a,b)=>a+b,0);
+const mean = sum/n;
+const variance = ages.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n;
+const sd = Math.sqrt(variance);
+const S = {
+  n, mean, sd,
+  min: ages[0], max: ages[n-1],
+  q1: quantile(ages,.25), med: quantile(ages,.5), q3: quantile(ages,.75)
+};
+S.iqr = S.q3 - S.q1;
+const counts = {
+  Female: DATA.filter(d=>d.gender==='Female').length,
+  Male: DATA.filter(d=>d.gender==='Male').length
+};
+const DOM = [Math.floor(S.min/5)*5, Math.ceil(S.max/5)*5];
+const H0 = 1.06 * sd * Math.pow(n, -0.2);
+
+/* ---------------------------------------------------------------- state */
+const state = {
+  genderGuess:null, ageGuess:null, revealed1:false,
+  shown:new Set(), step2Seen:false, step3Seen:false,
+  activeChart:'bar', bins:14, bw:1, bw2:1, overlay:false,
+  guide:true, sort:'', filter:''
+};
+
+/* ---------------------------------------------------------------- table */
+const tbody=document.getElementById('tbody');
+function renderTable(){
+  let rows=DATA;
+  if(state.filter){
+    const f=state.filter.toLowerCase();
+    rows=rows.filter(d=>String(d.gender).toLowerCase().includes(f)||String(d.age).includes(f));
+  }
+  if(state.sort==='gender') rows=[...rows].sort((a,b)=>a.gender.localeCompare(b.gender)||a.i-b.i);
+  if(state.sort==='gender-d') rows=[...rows].sort((a,b)=>b.gender.localeCompare(a.gender)||a.i-b.i);
+  if(state.sort==='age') rows=[...rows].sort((a,b)=>a.age-b.age||a.i-b.i);
+  if(state.sort==='age-d') rows=[...rows].sort((a,b)=>b.age-a.age||a.i-b.i);
+  document.getElementById('rowCount').textContent='showing '+rows.length+' / 1,000';
+  const parts=new Array(rows.length);
+  for(let k=0;k<rows.length;k++){
+    const d=rows[k];
+    const cls=d.gender==='Female'?'tag-f':'tag-m';
+    parts[k]='<tr><td class="num">'+d.i+'</td><td><span class="'+cls+'">'+d.gender+'</span></td><td class="num">'+d.age+'</td></tr>';
+  }
+  tbody.innerHTML=parts.join('');
+}
+document.getElementById('search').addEventListener('input',e=>{state.filter=e.target.value.trim();renderTable();});
+document.getElementById('sortSel').addEventListener('change',e=>{state.sort=e.target.value;renderTable();});
+document.querySelectorAll('th[data-col]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const c=th.dataset.col, sel=document.getElementById('sortSel');
+    const cur=state.sort;
+    if(cur===c) state.sort=c+'-d';
+    else if(cur===c+'-d') state.sort='';
+    else state.sort=c;
+    sel.value=state.sort; renderTable();
+  });
+});
+
+/* ---------------------------------------------------------------- step 1 */
+document.querySelectorAll('.gbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    state.genderGuess=b.dataset.guess;
+    document.querySelectorAll('.gbtn').forEach(x=>x.classList.toggle('sel',x===b));
+    checkRevealReady(); updateGuide();
+  });
+});
+const ageSlider=document.getElementById('ageGuess');
+ageSlider.addEventListener('input',()=>{document.getElementById('ageOut').textContent=ageSlider.value;});
+document.getElementById('lockAge').addEventListener('click',()=>{
+  state.ageGuess=Number(ageSlider.value);
+  document.getElementById('lockHint').textContent='Locked: '+state.ageGuess;
+  document.getElementById('lockHint').classList.add('good');
+  checkRevealReady(); updateGuide();
+});
+function checkRevealReady(){
+  document.getElementById('btnReveal1').disabled=!(state.genderGuess&&state.ageGuess!==null);
+}
+document.getElementById('btnReveal1').addEventListener('click',()=>{
+  state.revealed1=true;
+  const agediff=Math.abs(state.ageGuess-mean);
+  const gOK=state.genderGuess===majority();
+  document.getElementById('reveal1body').innerHTML=
+    '<p style="margin:0 0 6px">Gender — you said <b>'+state.genderGuess+'</b>; more common is <b>'+majority()+'</b>. '+
+    (gOK?'✅ Right.':'✗ Not this time.')+'</p>'+
+    '<p style="margin:0">Age — you guessed <b>'+state.ageGuess+'</b>; the true mean is <b>'+mean.toFixed(1)+'</b> '+
+    '(median <b>'+S.med.toFixed(1)+'</b>), so you were <b>'+agediff.toFixed(1)+' years</b> off.</p>';
+  document.getElementById('reveal1').hidden=false;
+  updateGuide();
+});
+function majority(){return counts.Female>counts.Male?'Female':'Male';}
+
+/* ---------------------------------------------------------------- step 2 */
+const five=[
+  {key:'min',lab:'Min',cap:'youngest'},
+  {key:'q1',lab:'Q1',cap:'25th pct'},
+  {key:'med',lab:'Median',cap:'50th pct'},
+  {key:'q3',lab:'Q3',cap:'75th pct'},
+  {key:'max',lab:'Max',cap:'oldest'}
+];
+const cardsEl=document.getElementById('cards5');
+function renderCards(){
+  cardsEl.innerHTML=five.map(f=>{
+    const val=S[f.key], shown=state.shown.has(f.key);
+    return '<div class="statcard '+(shown?'revealed':'')+'" data-key="'+f.key+'">'+
+      '<div class="lab">'+f.lab+'</div>'+
+      '<div class="val '+(shown?'':'locked')+'">'+(shown?val:'•••')+'</div>'+
+      '<div class="cap">'+f.cap+'</div></div>';
+  }).join('');
+  cardsEl.querySelectorAll('.statcard').forEach(c=>{
+    c.addEventListener('click',()=>{
+      state.shown.add(c.dataset.key); state.step2Seen=true; renderCards(); updateGuide();
+    });
+  });
+}
+document.getElementById('revealAll').addEventListener('click',()=>{
+  five.forEach(f=>state.shown.add(f.key));
+  state.step2Seen=true; renderCards(); updateGuide();
+});
+document.getElementById('extraStats').innerHTML=[
+  ['Mean',mean.toFixed(1)],['Median',S.med.toFixed(1)],['IQR',S.iqr.toFixed(1)],
+  ['Std dev',sd.toFixed(1)],['n',n]
+].map(([k,v])=>'<div class="extra">'+k+' <b>'+v+'</b></div>').join('');
+
+function renderNumline(){
+  const span=DOM[1]-DOM[0];
+  const pct=v=>((v-DOM[0])/span*100).toFixed(2)+'%';
+  const marks=[
+    {v:S.min,lab:'Min'},
+    {v:S.q1,lab:'Q1'},
+    {v:S.med,lab:'Median'},
+    {v:S.q3,lab:'Q3'},
+    {v:S.max,lab:'Max'}
+  ].map(m=>'<div class="nl-mark" style="left:'+pct(m.v)+'"><i>'+m.lab+'</i><small>'+m.v+'</small></div>').join('');
+  document.getElementById('numline').innerHTML=
+    '<div class="nl-track"></div>'+marks+
+    '<div class="nl-mean" style="left:'+pct(mean)+'" title="mean '+mean.toFixed(1)+'"><i>mean '+mean.toFixed(1)+'</i></div>';
+}
+function renderSplit(){
+  const pf=counts.Female/n*100, pm=counts.Male/n*100;
+  document.getElementById('splitF').style.width=pf+'%';
+  document.getElementById('splitF').textContent=Math.round(pf)+'%';
+  document.getElementById('splitM').style.width=pm+'%';
+  document.getElementById('splitM').textContent=Math.round(pm)+'%';
+  document.getElementById('splitLegend').innerHTML=
+    '<span><i class="dot f"></i>Female: '+counts.Female+' ('+pf.toFixed(1)+'%)</span>'+
+    '<span><i class="dot m"></i>Male: '+counts.Male+' ('+pm.toFixed(1)+'%)</span>';
+  document.getElementById('compareBox').innerHTML=
+    '<b>Compare with your eye-guess:</b><br>'+
+    'Gender — you: '+(state.genderGuess||'—')+' · actual: '+majority()+'<br>'+
+    'Age — you: '+(state.ageGuess!==null?state.ageGuess:'—')+' · mean '+mean.toFixed(1)+' · median '+S.med.toFixed(1)+
+    '<br><span style="color:var(--soft)">Mean &gt; median here: a few older rows pull the average up (right skew).</span>';
+}
+
+/* ---------------------------------------------------------------- plots */
+let histCounts=[], histMax=1, kdePts=[], kdeMax=1, hoverState=null;
+function recomputeHist(){
+  histCounts=new Array(state.bins).fill(0);
+  const bw=(DOM[1]-DOM[0])/state.bins;
+  ages.forEach(a=>{
+    let b=Math.floor((a-DOM[0])/bw);
+    if(b<0)b=0; if(b>=state.bins)b=state.bins-1;
+    histCounts[b]++;
+  });
+  histMax=Math.max(...histCounts,1);
+}
+function recomputeKde(h){
+  kdePts=[]; kdeMax=0;
+  const c=1/Math.sqrt(2*Math.PI);
+  for(let k=0;k<=400;k++){
+    const x=DOM[0]+(DOM[1]-DOM[0])*k/400;
+    let s=0;
+    for(let i=0;i<n;i++){const u=(x-ages[i])/h; s+=Math.exp(-0.5*u*u);}
+    const y=c*s/(n*h);
+    kdePts.push({x,y}); if(y>kdeMax)kdeMax=y;
+  }
+}
+function setup(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const r=canvas.getBoundingClientRect();
+  if(r.width<10||r.height<10) return null;
+  canvas.width=r.width*dpr; canvas.height=r.height*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,r.width,r.height);
+  return {ctx,w:r.width,h:r.height};
+}
+function axes(ctx,g,domain,yMax,yLabel,skipY,skipX){
+  const {m,pw,ph}=g;
+  const x=v=>m.l+(v-domain[0])/(domain[1]-domain[0])*pw;
+  const y=v=>m.t+ph-(v/yMax)*ph;
+  ctx.lineWidth=1; ctx.font="12px 'IBM Plex Mono',monospace"; ctx.fillStyle='#40536B';
+  ctx.strokeStyle='#C6CFD0';
+  if(!skipX){
+    const xt=5;
+    for(let k=0;k<=xt;k++){
+      const v=domain[0]+(domain[1]-domain[0])*k/xt, px=x(v);
+      ctx.beginPath();ctx.moveTo(px,m.t);ctx.lineTo(px,m.t+ph);ctx.stroke();
+      ctx.textAlign='center';ctx.fillText(Math.round(v),px,m.t+ph+20);
+    }
+  }
+  ctx.beginPath();ctx.moveTo(m.l,m.t+ph);ctx.lineTo(m.l+pw,m.t+ph);ctx.stroke();
+  if(!skipY){
+    for(let k=0;k<=4;k++){
+      const val=yMax*k/4, py=y(val);
+      ctx.beginPath();ctx.moveTo(m.l,py);ctx.lineTo(m.l+pw,py);ctx.stroke();
+      ctx.textAlign='right';ctx.fillText(String(Math.round(val)),m.l-8,py+4);
+    }
+    ctx.save();ctx.translate(14,m.t+ph/2);ctx.rotate(-Math.PI/2);
+    ctx.textAlign='center';ctx.fillText(yLabel,0,0);ctx.restore();
+  }
+  return {x,y};
+}
+function newGeom(w,h){const m={l:50,r:18,t:16,b:38};return {m,pw:w-m.l-m.r,ph:h-m.t-m.b};}
+
+function drawBar(){
+  const s=setup(document.getElementById('cvBar')); if(!s)return;
+  const {ctx,w,h}=s, g=newGeom(w,h);
+  const yMax=Math.max(counts.Female,counts.Male)*1.15;
+  const sc=axes(ctx,g,[0,1],yMax,'rows',false,true);
+  const items=[{k:'Female',c:counts.Female,col:'#3E7FC4'},{k:'Male',c:counts.Male,col:'#DF8336'}];
+  const bw=g.pw*0.26;
+  const rects=[];
+  items.forEach((it,i)=>{
+    const cx=g.m.l+g.pw*(0.3+i*0.4);
+    const y0=sc.y(it.c);
+    ctx.fillStyle=it.col;
+    ctx.fillRect(cx-bw/2,y0,bw,g.m.t+g.ph-y0);
+    ctx.fillStyle='#12243A';ctx.font="700 15px 'Space Grotesk',sans-serif";ctx.textAlign='center';
+    ctx.fillText(it.c,cx,y0-8);
+    ctx.font="13px 'IBM Plex Sans',sans-serif";ctx.fillText(it.k,cx,g.m.t+g.ph+20);
+    rects.push({cx,bw,c:it.c,k:it.k,y0});
+  });
+  hoverState={type:'bar',rects,g};
+}
+function drawHist(){
+  recomputeHist();
+  const s=setup(document.getElementById('cvHist')); if(!s)return;
+  const {ctx,w,h}=s, g=newGeom(w,h);
+  const sc=axes(ctx,g,DOM,histMax*1.1,'rows',false);
+  const binW=(DOM[1]-DOM[0])/state.bins;
+  for(let b=0;b<state.bins;b++){
+    const x0=sc.x(DOM[0]+b*binW), x1=sc.x(DOM[0]+(b+1)*binW);
+    const y0=sc.y(histCounts[b]);
+    ctx.fillStyle='#3E7FC4';ctx.globalAlpha=.82;
+    ctx.fillRect(x0+1,y0,Math.max(1,x1-x0-2),g.m.t+g.ph-y0);
+  }
+  ctx.globalAlpha=1;
+  if(state.overlay){
+    const scale=n*binW;
+    ctx.beginPath();
+    kdePts.forEach((p,i)=>{const px=sc.x(p.x),py=sc.y(p.y*scale);i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+    ctx.strokeStyle='#DF8336';ctx.lineWidth=2.5;ctx.stroke();
+  }
+  hoverState={type:'hist',g,sc,binW};
+}
+function drawKde(){
+  const s=setup(document.getElementById('cvKde')); if(!s)return;
+  const {ctx,w,h}=s, g=newGeom(w,h);
+  const sc=axes(ctx,g,DOM,kdeMax*1.15,'density',false);
+  const grad=ctx.createLinearGradient(0,g.m.t,0,g.m.t+g.ph);
+  grad.addColorStop(0,'rgba(62,127,196,.35)');grad.addColorStop(1,'rgba(62,127,196,.02)');
+  ctx.beginPath();ctx.moveTo(sc.x(kdePts[0].x),g.m.t+g.ph);
+  kdePts.forEach(p=>ctx.lineTo(sc.x(p.x),sc.y(p.y)));
+  ctx.lineTo(sc.x(kdePts[kdePts.length-1].x),g.m.t+g.ph);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();kdePts.forEach((p,i)=>{const px=sc.x(p.x),py=sc.y(p.y);i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+  ctx.strokeStyle='#3E7FC4';ctx.lineWidth=2.5;ctx.stroke();
+  hoverState={type:'kde',g,sc};
+}
+function drawBox(){
+  const s=setup(document.getElementById('cvBox')); if(!s)return;
+  const {ctx,w,h}=s, g=newGeom(w,h);
+  const sc=axes(ctx,g,DOM,1,'',true);
+  const cy=g.m.t+g.ph/2, bh=g.ph*0.34;
+  const loF=S.q1-1.5*S.iqr, hiF=S.q3+1.5*S.iqr;
+  const inliers=ages.filter(a=>a>=loF&&a<=hiF);
+  const wl=Math.min(...inliers), wr=Math.max(...inliers);
+  const boxL=sc.x(S.q1), boxR=sc.x(S.q3), medX=sc.x(S.med);
+  ctx.fillStyle='rgba(62,127,196,.18)';ctx.strokeStyle='#3E7FC4';ctx.lineWidth=2;
+  ctx.fillRect(boxL,cy-bh/2,boxR-boxL,bh);ctx.strokeRect(boxL,cy-bh/2,boxR-boxL,bh);
+  ctx.strokeStyle='#12243A';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(medX,cy-bh/2);ctx.lineTo(medX,cy+bh/2);ctx.stroke();
+  ctx.lineWidth=2;
+  [[wl,boxL],[wr,boxR]].forEach(([v,end])=>{
+    ctx.beginPath();ctx.moveTo(end,cy);ctx.lineTo(sc.x(v),cy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sc.x(v),cy-10);ctx.lineTo(sc.x(v),cy+10);ctx.stroke();
+  });
+  ctx.fillStyle='#C8453B';
+  const outs=ages.filter(a=>a<loF||a>hiF);
+  const seed=mulberry32(7);
+  outs.forEach(a=>{
+    const jy=cy+(seed()-.5)*bh*1.4;
+    ctx.beginPath();ctx.arc(sc.x(a),jy,3,0,Math.PI*2);ctx.fill();
+  });
+  ctx.font="600 11px 'IBM Plex Mono',monospace";ctx.fillStyle='#12243A';ctx.textAlign='center';
+  [['Min',S.min,-1],['Q1',S.q1,1],['Med',S.med,-1],['Q3',S.q3,1],['Max',S.max,-1]].forEach(([l,v,dir])=>{
+    ctx.fillText(l+' '+v,sc.x(v),cy+(dir<0?-bh/2-10: bh/2+20));
+  });
+  if(outs.length){ctx.fillStyle='#C8453B';ctx.fillText('outliers: '+outs.length,sc.x(DOM[1])+30,cy);}
+  hoverState={type:'box',g,sc};
+}
+function drawViolin(){
+  const s=setup(document.getElementById('cvViolin')); if(!s)return;
+  const {ctx,w,h}=s, g=newGeom(w,h);
+  const sc=axes(ctx,g,DOM,1,'',true);
+  const cy=g.m.t+g.ph/2, half=g.ph*0.42;
+  ctx.beginPath();
+  kdePts.forEach((p,i)=>{const px=sc.x(p.x),py=cy-(p.y/kdeMax)*half;i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+  for(let i=kdePts.length-1;i>=0;i--){const p=kdePts[i];ctx.lineTo(sc.x(p.x),cy+(p.y/kdeMax)*half);}
+  ctx.closePath();
+  ctx.fillStyle='rgba(62,127,196,.28)';ctx.strokeStyle='#3E7FC4';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
+  const boxL=sc.x(S.q1), boxR=sc.x(S.q3), bh=g.ph*0.22;
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(boxL,cy-bh/2,boxR-boxL,bh);
+  ctx.strokeStyle='#12243A';ctx.lineWidth=1.5;ctx.strokeRect(boxL,cy-bh/2,boxR-boxL,bh);
+  ctx.beginPath();ctx.moveTo(sc.x(S.med),cy-bh/2);ctx.lineTo(sc.x(S.med),cy+bh/2);ctx.stroke();
+  hoverState={type:'violin',g,sc,kdeMax,half,cy};
+}
+function drawChart(name){
+  if(name==='bar')drawBar();
+  else if(name==='hist')drawHist();
+  else if(name==='kde')drawKde();
+  else if(name==='box')drawBox();
+  else if(name==='violin')drawViolin();
+}
+function redrawAll(){
+  recomputeKde(H0*state.bw);
+  drawChart(state.activeChart);
+}
+document.querySelectorAll('.ctab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    state.activeChart=tab.dataset.chart; state.step3Seen=true;
+    document.querySelectorAll('.ctab').forEach(x=>x.classList.toggle('active',x===tab));
+    ['bar','hist','kde','box','violin'].forEach(k=>{
+      document.getElementById('panel-'+k).hidden=(k!==state.activeChart);
+    });
+    requestAnimationFrame(()=>drawChart(state.activeChart));
+    updateGuide();
+  });
+});
+document.getElementById('bins').addEventListener('input',e=>{
+  state.bins=+e.target.value;document.getElementById('binsVal').textContent=state.bins;drawHist();
+});
+document.getElementById('overlay').addEventListener('change',e=>{state.overlay=e.target.checked;drawHist();});
+document.getElementById('bw').addEventListener('input',e=>{
+  state.bw=+e.target.value;document.getElementById('bwVal').textContent=state.bw.toFixed(1)+'×';
+  recomputeKde(H0*state.bw);drawKde();
+});
+document.getElementById('bw2').addEventListener('input',e=>{
+  state.bw2=+e.target.value;document.getElementById('bw2Val').textContent=state.bw2.toFixed(1)+'×';
+  recomputeKde(H0*state.bw2);drawViolin();
+});
+
+/* hover tooltip */
+const tip=document.getElementById('tip');
+function bindHover(id){
+  const cv=document.getElementById(id);
+  cv.addEventListener('mousemove',e=>{
+    if(!hoverState)return;
+    const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, hs=hoverState, g=hs.g;
+    if(mx<g.m.l||mx>g.m.l+g.pw){tip.hidden=true;return;}
+    const val=DOM[0]+(mx-g.m.l)/g.pw*(DOM[1]-DOM[0]);
+    let text='';
+    if(hs.type==='bar'){
+      const hit=hs.rects.find(q=>Math.abs(mx-q.cx)<q.bw/2);
+      if(!hit){tip.hidden=true;return;}
+      text=hit.k+': '+hit.c+' rows ('+(hit.c/n*100).toFixed(1)+'%)';
+    } else if(hs.type==='hist'){
+      const b=Math.min(hs.binW?state.bins-1:0,Math.floor((val-DOM[0])/((DOM[1]-DOM[0])/state.bins)));
+      const lo=DOM[0]+b*(DOM[1]-DOM[0])/state.bins, hi=lo+(DOM[1]-DOM[0])/state.bins;
+      text='ages '+Math.round(lo)+'–'+Math.round(hi)+': '+histCounts[b]+' rows';
+    } else if(hs.type==='kde'||hs.type==='violin'){
+      const p=kdePts.reduce((best,q)=>Math.abs(q.x-val)<Math.abs(best.x-val)?q:best,kdePts[0]);
+      text='age '+p.x.toFixed(1)+' · density '+p.y.toFixed(4);
+    } else if(hs.type==='box'){
+      text='age ≈ '+val.toFixed(1)+' · median '+S.med.toFixed(1);
+    }
+    tip.textContent=text;tip.hidden=false;
+    tip.style.left=Math.min(window.innerWidth-260,e.clientX+14)+'px';
+    tip.style.top=Math.max(8,e.clientY-38)+'px';
+  });
+  cv.addEventListener('mouseleave',()=>{tip.hidden=true;});
+}
+['cvBar','cvHist','cvKde','cvBox','cvViolin'].forEach(bindHover);
+let resizeT;
+window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{drawChart(state.activeChart);updateGuide();},120);});
+
+/* ---------------------------------------------------------------- quiz */
+const QUIZ=[
+  {q:'Which plot is the right choice for the Gender column?',opts:['Histogram','Bar chart','Box plot'],a:1,
+   fb:'Gender is categorical — a bar chart counts each category. Histograms and box plots are for numbers.'},
+  {q:'In this dataset, how does the mean age compare with the median age?',opts:['Mean is higher','Mean is lower','They are equal'],a:0,
+   fb:'Mean ('+mean.toFixed(1)+') is higher than median ('+S.med.toFixed(1)+'): older rows stretch the right tail.'},
+  {q:'Which single plot shows BOTH the five-number summary and the two humps?',opts:['Bar chart','Histogram','Violin'],a:2,
+   fb:'The violin is a mirrored KDE with a box inside — shape and summary together.'}
+];
+const quizBody=document.getElementById('quizBody');
+quizBody.innerHTML=QUIZ.map((q,i)=>
+  '<div class="quiz-item"><div class="quiz-q">'+(i+1)+'. '+q.q+'</div>'+
+  '<div class="quiz-opts">'+q.opts.map((o,j)=>'<button class="qopt" data-i="'+i+'" data-j="'+j+'" type="button">'+o+'</button>').join('')+'</div>'+
+  '<div class="qfb" id="qfb'+i+'"></div></div>').join('')+
+  '<div class="score" id="score"></div>';
+quizBody.querySelectorAll('.qopt').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const i=+b.dataset.i,j=+b.dataset.j,q=QUIZ[i];
+    if(j===q.a){
+      b.classList.add('ok');document.getElementById('qfb'+i).textContent='✓ '+q.fb;
+    }else{
+      b.classList.add('no');document.getElementById('qfb'+i).textContent='✗ Not quite — try again.';
+    }
+    const got=QUIZ.reduce((acc,qq,k)=>{
+      const el=document.querySelector('.qopt[data-i="'+k+'"][data-j="'+qq.a+'"]');
+      return acc+(el&&el.classList.contains('ok')?1:0);
+    },0);
+    document.getElementById('score').textContent='Correct: '+got+' / '+QUIZ.length;
+  });
+});
+
+/* ---------------------------------------------------------------- guide */
+const spot=document.getElementById('spot'), spotLabel=document.getElementById('spotLabel');
+function currentStep(){
+  if(!state.genderGuess||state.ageGuess===null) return {target:'#guess-panel',text:'① Make both guesses'};
+  if(!state.revealed1) return {target:'#btnReveal1',text:'② Reveal to check your guesses'};
+  if(!state.step2Seen) return {target:'#toStep2',text:'③ Open the five numbers'};
+  if(state.shown.size<5) return {target:'#cards5',text:'④ Tap each card to reveal'};
+  if(!state.step3Seen) return {target:'#toStep3',text:'⑤ Continue to the plots'};
+  return {target:'#chart-tabs',text:'⑥ Try every chart tab'};
+}
+function updateGuide(){
+  if(!state.guide){spot.hidden=true;spotLabel.hidden=true;return;}
+  const s=currentStep(), el=s&&document.querySelector(s.target);
+  if(!el){spot.hidden=true;spotLabel.hidden=true;return;}
+  const r=el.getBoundingClientRect();
+  if(r.bottom<0||r.top>window.innerHeight){spot.hidden=true;spotLabel.hidden=true;return;}
+  spot.hidden=false;spotLabel.hidden=false;
+  spot.style.left=(r.left-8)+'px';spot.style.top=(r.top-8)+'px';
+  spot.style.width=(r.width+16)+'px';spot.style.height=(r.height+16)+'px';
+  spotLabel.textContent=s.text;
+  spotLabel.style.left=Math.max(8,Math.min(window.innerWidth-260,r.left))+'px';
+  spotLabel.style.top=Math.max(8,r.top-44)+'px';
+}
+document.getElementById('guideToggle').addEventListener('click',e=>{
+  state.guide=!state.guide;e.target.textContent='Guide: '+(state.guide?'on':'off');updateGuide();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  state.genderGuess=null;state.ageGuess=null;state.revealed1=false;state.shown.clear();
+  state.step2Seen=false;state.step3Seen=false;state.sort='';state.filter='';
+  document.querySelectorAll('.gbtn').forEach(x=>x.classList.remove('sel'));
+  document.getElementById('ageGuess').value=40;document.getElementById('ageOut').textContent='40';
+  document.getElementById('lockHint').textContent='';document.getElementById('lockHint').classList.remove('good');
+  document.getElementById('btnReveal1').disabled=true;document.getElementById('reveal1').hidden=true;
+  document.getElementById('search').value='';document.getElementById('sortSel').value='';
+  renderCards();renderTable();renderSplit();
+  document.querySelectorAll('.qopt').forEach(x=>x.classList.remove('ok','no'));
+  document.querySelectorAll('.qfb').forEach(x=>x.textContent='');document.getElementById('score').textContent='';
+  window.scrollTo({top:0,behavior:'smooth'});updateGuide();
+});
+document.querySelectorAll('a[data-goto]').forEach(a=>{
+  a.addEventListener('click',()=>{
+    const t=a.dataset.goto;
+    if(t==='step2')state.step2Seen=true;
+    if(t==='step3')state.step3Seen=true;
+    updateGuide();
+  });
+});
+document.querySelectorAll('.stepnav a[data-nav]').forEach(a=>{
+  a.addEventListener('click',()=>{
+    document.querySelectorAll('.stepnav a[data-nav]').forEach(x=>x.classList.toggle('active',x===a));
+  });
+});
+window.addEventListener('scroll',()=>{requestAnimationFrame(updateGuide);},{passive:true});
+
+/* ---------------------------------------------------------------- boot */
+renderTable();renderCards();renderNumline();renderSplit();
+recomputeKde(H0);requestAnimationFrame(()=>{drawChart('bar');updateGuide();});
+</script>
+</body>
+</html>

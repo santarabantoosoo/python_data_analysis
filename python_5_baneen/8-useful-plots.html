@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 Useful Plots — an animated field guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12243A; --soft:#40536B; --paper:#F6F5F0; --paper2:#EDECE5;
+  --line:#C6CFD0; --blue:#3E7FC4; --green:#2F8F57; --orange:#DF8336;
+  --amber:#E8B44A; --red:#C8453B;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:400 16px/1.65 'IBM Plex Sans',system-ui,sans-serif;}
+a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 34px}
+
+/* ---------- hero ---------- */
+.hero{background:#0E1C2C;color:#F2F5F4;position:relative;overflow:hidden;
+  background-image:radial-gradient(rgba(255,255,255,.09) .7px,transparent .7px);
+  background-size:22px 22px;}
+.hero-inner{min-height:82vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:50px;align-items:center;padding:90px 0 70px;position:relative;z-index:1}
+.hero h1{font:600 clamp(56px,8.5vw,118px)/.86 'Space Grotesk',sans-serif;
+  letter-spacing:-.055em;margin:0 0 26px}
+.hero h1 span{display:block;color:var(--amber)}
+.hero .deck{font-size:clamp(17px,2vw,22px);line-height:1.5;max-width:34ch;color:#C6D3D8;margin:0 0 30px}
+.hero-meta{font:500 12px/1.5 'IBM Plex Mono',monospace;letter-spacing:.03em;color:#7E96A6;
+  border-top:1px solid rgba(255,255,255,.18);padding-top:16px;max-width:34ch}
+.hero-plot{position:relative}
+.hero-plot svg{width:100%;height:auto;display:block;overflow:visible}
+.hero-plot .bar{transform-origin:bottom;animation:rise 1s cubic-bezier(.22,1,.36,1) both}
+.hero-plot .curve{stroke-dasharray:1100;stroke-dashoffset:1100;animation:draw 1.6s ease 1.1s forwards}
+@keyframes rise{from{transform:scaleY(.02);opacity:.2}to{transform:scaleY(1);opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-strip{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.16);
+  display:flex;flex-wrap:wrap;gap:8px 26px;padding:17px 0 24px;
+  font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#8FA6B4}
+.hero-strip b{color:var(--amber);font-weight:500}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:196px minmax(0,1fr);gap:52px;padding-bottom:90px}
+.rail{position:sticky;top:36px;align-self:start;padding-top:78px}
+.rail-title{font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--soft);
+  margin:0 0 18px;text-transform:lowercase}
+.rail a{display:flex;gap:12px;align-items:baseline;text-decoration:none;color:var(--soft);
+  padding:7px 0;font-size:14px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.rail a em{font:500 11px/1 'IBM Plex Mono',monospace;color:#9AA8A9;font-style:normal;width:18px}
+.rail a.active{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.rail a.active em{color:var(--amber)}
+.rail-note{margin-top:26px;font:400 11px/1.6 'IBM Plex Mono',monospace;color:#879597}
+
+.plot{padding:78px 0;border-top:1px solid var(--line);scroll-margin-top:24px}
+.plot:first-of-type{border-top:0}
+.plot-head{display:grid;grid-template-columns:110px minmax(0,1fr) 250px;gap:26px;align-items:start}
+.plot-num{font:600 82px/.8 'Space Grotesk',sans-serif;letter-spacing:-.06em;color:var(--accent)}
+.plot-title{margin:0;font:600 clamp(30px,3.4vw,46px)/1.02 'Space Grotesk',sans-serif;letter-spacing:-.035em}
+.plot-q{margin:9px 0 0;font-size:17px;color:var(--soft);max-width:48ch}
+.plot-look{border-left:2px solid var(--accent);padding-left:14px;font-size:14px;color:var(--soft);line-height:1.55}
+.plot-look b{display:block;font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;
+  color:var(--ink);margin-bottom:7px;text-transform:lowercase}
+
+.stage{margin-top:30px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(#D9DEDC .65px,transparent .65px);background-size:17px 17px;opacity:.55}
+.stage svg{display:block;width:100%;height:auto;position:relative;z-index:1}
+.stage-foot{position:relative;z-index:1;border-top:1px solid var(--line);background:#fff;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 16px;
+  font:500 11px/1.4 'IBM Plex Mono',monospace;color:var(--soft)}
+.replay{font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.03em;color:var(--ink);
+  background:transparent;border:1px solid var(--line);padding:8px 12px;cursor:pointer}
+.replay:hover{border-color:var(--ink)}
+.replay:focus-visible,.rail a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.plot p.body{margin:22px 0 0;max-width:70ch;font-size:16px;color:#2B3D52}
+.plot p.body strong{font-weight:600;color:var(--ink)}
+
+svg{font-size:13px;fill:var(--soft)}
+svg text{font-family:'IBM Plex Mono',monospace}
+svg .big{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:27px;fill:var(--ink)}
+svg .val{font-size:12px;fill:var(--soft)}
+svg .fade{opacity:0;transition:opacity .45s ease}
+svg .fade.on{opacity:1}
+
+footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--soft);
+  font:400 12px/1.7 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+
+@media(max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;gap:30px;padding:64px 0 44px}
+  .hero-plot{max-width:560px}
+  .layout{grid-template-columns:1fr;gap:0}
+  .rail{position:static;padding:24px 0 0;display:flex;flex-wrap:wrap;gap:0 18px}
+  .rail-title,.rail-note{display:none}
+  .plot-head{grid-template-columns:74px minmax(0,1fr);gap:18px}
+  .plot-num{font-size:58px}
+  .plot-look{grid-column:2;border-left:0;padding-left:0;margin-top:10px}
+}
+@media(max-width:620px){
+  .wrap{padding:0 18px}
+  .plot{padding:54px 0}
+  .plot-head{grid-template-columns:1fr}
+  .plot-num{font-size:50px}
+  .stage-foot{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-plot .bar,.hero-plot .curve{animation:none;transform:none;stroke-dashoffset:0}
+  svg .fade{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <h1>8 useful <span>plots</span></h1>
+      <p class="deck">A field guide to seeing data — each chart rebuilt the way the video builds it: one value, one mark, one idea at a time.</p>
+      <div class="hero-meta">animated study notes · from “8 useful plots” (Udacity, Advanced Data Analysis)</div>
+    </div>
+    <div class="hero-plot" aria-hidden="true">
+      <svg viewBox="0 0 520 300">
+        <line x1="40" y1="250" x2="500" y2="250" stroke="#4B6472" stroke-width="1.4"/>
+        <g fill="#3E7FC4" opacity=".78">
+          <rect class="bar" style="animation-delay:.10s" x="60"  y="90"  width="46" height="160" rx="1"/>
+          <rect class="bar" style="animation-delay:.24s" x="115" y="130" width="46" height="120" rx="1"/>
+          <rect class="bar" style="animation-delay:.38s" x="170" y="60"  width="46" height="190" rx="1"/>
+          <rect class="bar" style="animation-delay:.52s" x="225" y="105" width="46" height="145" rx="1"/>
+          <rect class="bar" style="animation-delay:.66s" x="280" y="155" width="46" height="95"  rx="1"/>
+          <rect class="bar" style="animation-delay:.80s" x="335" y="185" width="46" height="65"  rx="1"/>
+          <rect class="bar" style="animation-delay:.94s" x="390" y="210" width="46" height="40"  rx="1"/>
+        </g>
+        <path class="curve" d="M40 250 C 90 248 100 150 145 128 S 205 75 235 100 S 300 175 350 196 S 440 240 500 249"
+              fill="none" stroke="#E8B44A" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="wrap hero-strip">
+    <span><b>01</b> histogram</span><span><b>02</b> kde plot</span><span><b>03</b> box plot</span>
+    <span><b>04</b> violin plot</span><span><b>05</b> waterfall chart</span><span><b>06</b> heatmap</span>
+    <span><b>07</b> strip plot</span><span><b>08</b> swarm plot</span>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="rail" aria-label="Plot index">
+    <p class="rail-title">in this guide</p>
+    <a href="#p1" class="active"><em>01</em> Histogram</a>
+    <a href="#p2"><em>02</em> KDE plot</a>
+    <a href="#p3"><em>03</em> Box plot</a>
+    <a href="#p4"><em>04</em> Violin plot</a>
+    <a href="#p5"><em>05</em> Waterfall</a>
+    <a href="#p6"><em>06</em> Heatmap</a>
+    <a href="#p7"><em>07</em> Strip plot</a>
+    <a href="#p8"><em>08</em> Swarm plot</a>
+    <div class="rail-note">scroll to play · replay any chart</div>
+  </nav>
+
+  <main>
+    <section class="plot" id="p1" style="--accent:var(--blue)">
+      <div class="plot-head">
+        <div class="plot-num">01</div>
+        <div><h2 class="plot-title">Histogram</h2><p class="plot-q">Turn a pile of numbers into counts.</p></div>
+        <div class="plot-look"><b>look for</b>How bin width changes the story you see.</div>
+      </div>
+      <div class="stage" data-anim="histogram">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated histogram built from the values 6, 1, 3, 5, 5, 8, 4"></svg>
+        <div class="stage-foot"><span>data: [6, 1, 3, 5, 5, 8, 4] · one bar per bin</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">Each value drops into a bin, and the bin grows by one. The height is a <strong>count</strong>. You lose the exact values, but you gain the shape: where the crowd sits, whether it is lopsided, and how far it trails off. Bin width is a choice — too wide hides structure, too narrow invents noise.</p>
+    </section>
+
+    <section class="plot" id="p2" style="--accent:#1D5E9E">
+      <div class="plot-head">
+        <div class="plot-num">02</div>
+        <div><h2 class="plot-title">KDE plot</h2><p class="plot-q">A smooth version of the histogram.</p></div>
+        <div class="plot-look"><b>look for</b>Bandwidth: too small = lumpy, too large = flat.</div>
+      </div>
+      <div class="stage" data-anim="kde">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated kernel density estimate: a bell curve on each data point, summed into one smooth curve"></svg>
+        <div class="stage-foot"><span>one kernel per point → summed into a curve</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">Put a small bell curve on every data point, then add them all up. The result is a <strong>continuous density curve</strong> with no bin edges to argue about. The trade-off is a new knob: bandwidth. It controls how much each point is smeared, and it can change the shape you think you see.</p>
+    </section>
+
+    <section class="plot" id="p3" style="--accent:var(--green)">
+      <div class="plot-head">
+        <div class="plot-num">03</div>
+        <div><h2 class="plot-title">Box plot</h2><p class="plot-q">Five numbers, one compact picture.</p></div>
+        <div class="plot-look"><b>look for</b>Points past the whiskers — the outliers.</div>
+      </div>
+      <div class="stage" data-anim="box">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated box plot showing median, quartiles, interquartile range, whiskers and an outlier"></svg>
+        <div class="stage-foot"><span>median · quartiles · IQR · 1.5 × IQR whiskers</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">Split the sorted data in half, then in half again. The box holds the middle 50% — the <strong>interquartile range</strong> — with the median drawn inside. Whiskers reach to 1.5 × IQR, and anything beyond them is a dot. It throws away detail on purpose, which is exactly why you can line up twenty groups and compare them at a glance.</p>
+    </section>
+
+    <section class="plot" id="p4" style="--accent:#237745">
+      <div class="plot-head">
+        <div class="plot-num">04</div>
+        <div><h2 class="plot-title">Violin plot</h2><p class="plot-q">A box plot inside a density shape.</p></div>
+        <div class="plot-look"><b>look for</b>Where the shape bulges — that is where values cluster.</div>
+      </div>
+      <div class="stage" data-anim="violin">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated violin plot combining a density shape with an inner box plot"></svg>
+        <div class="stage-foot"><span>KDE outline + box plot marks</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">The outline is a KDE curve mirrored around the axis: <strong>width means density</strong>. Drop the inner box and whiskers back in, and you get the summary and the shape in one mark. A narrow waist with two bulges tells you the data is bimodal — something a box plot cannot say.</p>
+    </section>
+
+    <section class="plot" id="p5" style="--accent:var(--orange)">
+      <div class="plot-head">
+        <div class="plot-num">05</div>
+        <div><h2 class="plot-title">Waterfall chart</h2><p class="plot-q">How parts add up to a total.</p></div>
+        <div class="plot-look"><b>look for</b>The dashed connectors carrying the running total.</div>
+      </div>
+      <div class="stage" data-anim="waterfall">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated waterfall chart stacking drink sales into a total"></svg>
+        <div class="stage-foot"><span>drinks sold across Mon–Fri · cumulative total</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">Each floating bar starts where the previous one ended. The dashed line is the <strong>running total</strong>, and the final column lands on the sum. It is the right chart when the question is “how did we get from here to there?” — a bridge between a starting value and an ending one.</p>
+    </section>
+
+    <section class="plot" id="p6" style="--accent:#C96A22">
+      <div class="plot-head">
+        <div class="plot-num">06</div>
+        <div><h2 class="plot-title">Heatmap</h2><p class="plot-q">Numbers as color.</p></div>
+        <div class="plot-look"><b>look for</b>The colour key — dark is high, pale is low.</div>
+      </div>
+      <div class="stage" data-anim="heatmap">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated heatmap of a drinks by weekdays table"></svg>
+        <div class="stage-foot"><span>4 drinks × 5 days · value encoded as colour</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">Lay a table out as a grid and shade each cell by its value. Patterns that take effort to find in numbers — a busy Wednesday, a quiet Friday — <strong>jump out as blocks of colour</strong>. Always read the scale first: the same picture with a different palette or range can say something else.</p>
+    </section>
+
+    <section class="plot" id="p7" style="--accent:#26834E">
+      <div class="plot-head">
+        <div class="plot-num">07</div>
+        <div><h2 class="plot-title">Strip plot</h2><p class="plot-q">Every point gets one dot.</p></div>
+        <div class="plot-look"><b>look for</b>Jitter — a small random nudge that separates overlaps.</div>
+      </div>
+      <div class="stage" data-anim="strip">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated strip plot where overlapping points are separated with jitter"></svg>
+        <div class="stage-foot"><span>data: [4, 5, 1, 2, 1, 4, 7, 3] · jitter added at the end</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">The most honest plot here: one dot per observation, nothing summarised. Its weakness is the video's point — <strong>identical values sit on top of each other</strong>, so two 1s look like one. Jitter nudges each dot sideways at random. You see the crowd, at the cost of a little precision.</p>
+    </section>
+
+    <section class="plot" id="p8" style="--accent:#1B6339">
+      <div class="plot-head">
+        <div class="plot-num">08</div>
+        <div><h2 class="plot-title">Swarm plot</h2><p class="plot-q">Jitter, but without collisions.</p></div>
+        <div class="plot-look"><b>look for</b>The width of each cluster — that is density.</div>
+      </div>
+      <div class="stage" data-anim="swarm">
+        <svg class="plot-svg" viewBox="0 0 900 420" role="img" aria-label="Animated swarm plot where jittered points settle into non-overlapping stacks"></svg>
+        <div class="stage-foot"><span>15 points · displaced only as far as needed</span><button class="replay" type="button">↻ replay</button></div>
+      </div>
+      <p class="body">Points are nudged apart, but only enough that no two touch. The stack grows sideways where values are common, so the outline becomes a density shape you can still count. Beautiful for small samples — and a warning for large ones: the dots stop fitting.</p>
+    </section>
+  </main>
+</div>
+
+<footer class="wrap">
+  Built from the video “8 useful plots” — Udacity Advanced Data Analysis.<br>
+  Source: D:\gdrive_sync\dataclin\departments\Biostat\resources\8 useful plots.mp4 (8:26).<br>
+  All charts redrawn in SVG/CSS/JS; no chart library, no network needed to run.
+</footer>
+
+<script>
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const C={ink:'#12243A',soft:'#40536B',line:'#B9C3C6',blue:'#3E7FC4',blueLite:'#A9CDEA',
+  green:'#2F8F57',greenLite:'#C7E4CE',orange:'#DF8336',red:'#C8453B',amber:'#E8B44A'};
+const REDUCED=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag,attrs,parent,text){
+  const n=document.createElementNS(NS,tag);
+  for(const k in attrs) n.setAttribute(k,attrs[k]);
+  if(text!==undefined&&text!==null) n.textContent=text;
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+function setLen(node){try{const L=node.getTotalLength();node.style.strokeDasharray=L;node.style.strokeDashoffset=L;
+  node.style.transition='stroke-dashoffset 1s ease';}catch(e){}
+  return ()=>{node.style.strokeDashoffset='0';};}
+function axis(g,x0,x1,y,ticks){
+  const line=el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:C.soft,'stroke-width':1.5,class:'draw'},g);
+  ticks.forEach(t=>{
+    el('line',{x1:t.x,y1:y,x2:t.x,y2:y+7,stroke:C.soft,'stroke-width':1.2},g);
+    el('text',{x:t.x,y:y+25,'text-anchor':'middle'},g,String(t.label));
+  });
+  return line;
+}
+function gauss(x,mu,bw){return Math.exp(-.5*Math.pow((x-mu)/bw,2));}
+
+const REG={};
+
+/* 01 · HISTOGRAM -------------------------------------------------- */
+REG.histogram={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    const vals=[6,1,3,5,5,8,4];
+    this.chips=vals.map((v,i)=>{
+      const t=el('text',{x:170+i*80,y:64,'text-anchor':'middle',class:'chip'},g,String(v));
+      t.style.fill=C.soft;t.style.fontFamily='Space Grotesk';t.style.fontSize='27px';
+      return t;
+    });
+    this.axisLine=axis(g,90,820,340,[1,3,5,7,9].map(v=>({x:90+v*70,label:v})));
+    this.bars=[160,300,440,580].map(x=>el('rect',{x:x+3,y:340,width:134,height:0,fill:C.blue,opacity:.88},g));
+    this.counts=[0,0,0,0];
+    this.label=el('text',{x:820,y:104,'text-anchor':'end',class:'big fade'},g,'histogram');
+  },
+  play(root,at,animate){
+    const revealAxis=setLen(this.axisLine);at(120,revealAxis);
+    const self=this;
+    this.chips.forEach((chip,i)=>{
+      at(420+i*430,()=>{
+        chip.style.fill=C.orange;chip.style.fontWeight='700';
+        const v=Number(chip.textContent);
+        const b=v<3?0:v<5?1:v<7?2:3;
+        const bar=self.bars[b],from=self.counts[b]*70,to=from+70;self.counts[b]++;
+        animate(500,p=>{const h=from+(to-from)*p;bar.setAttribute('height',h);bar.setAttribute('y',340-h);});
+      });
+      at(800+i*430,()=>{chip.style.fill=C.soft;chip.style.fontWeight='400';});
+    });
+    at(420+7*430+200,()=>this.label.classList.add('on'));
+  }
+};
+
+/* 02 · KDE -------------------------------------------------------- */
+REG.kde={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    const vals=[1,3,4,4,5,6,8];
+    this.axisLine=axis(g,90,820,340,[1,3,5,7,9].map(v=>({x:90+v*70,label:v})));
+    this.dots=vals.map(v=>el('circle',{cx:90+v*70,cy:340,r:7,fill:C.blue,class:'fade'},g));
+    this.kernels=vals.map(v=>{
+      const cx=90+v*70,d=[];
+      for(let px=cx-130;px<=cx+130;px+=5){
+        const xx=(px-90)/70;
+        d.push((d.length?'L':'M')+px.toFixed(1)+' '+(340-gauss(xx,v,.72)*62).toFixed(1));
+      }
+      return el('path',{d:d.join(' '),fill:'none',stroke:C.soft,'stroke-width':1.6,
+        'stroke-dasharray':'4 5',opacity:.45,class:'fade'},g);
+    });
+    let d='';
+    for(let px=95;px<=770;px+=4){
+      const xx=(px-90)/70;
+      let s=0;vals.forEach(v=>s+=gauss(xx,v,.72));
+      d+=(d?'L':'M')+px+' '+(340-s*44).toFixed(1);
+    }
+    this.curve=el('path',{d:d,fill:'none',stroke:C.blue,'stroke-width':4,'stroke-linecap':'round',class:'draw'},g);
+    this.curveReveal=setLen(this.curve);
+    this.label=el('text',{x:820,y:74,'text-anchor':'end',class:'big fade'},g,'KDE');
+  },
+  play(root,at){
+    this.dots.forEach((dot,i)=>at(280+i*220,()=>dot.classList.add('on')));
+    this.kernels.forEach((k,i)=>at(1700+i*260,()=>k.classList.add('on')));
+    at(1800+this.kernels.length*260,()=>{
+      this.curveReveal();
+      this.kernels.forEach(k=>{k.style.transition='opacity .6s';k.style.opacity='.16';});
+    });
+    at(2100+this.kernels.length*260,()=>this.label.classList.add('on'));
+  }
+};
+
+/* 03 · BOX PLOT --------------------------------------------------- */
+REG.box={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    this.axisLine=axis(g,90,830,340,Array.from({length:13},(_,i)=>i).filter(v=>v%2===0)
+      .map(v=>({x:90+v*60,label:v})));
+    const data=[1,2,2,3,4,4,5,6,8,12];
+    this.dots=data.map((v,i)=>el('circle',{cx:90+v*60,cy:340-(i%3)*13,r:7,fill:C.green,class:'fade'},g));
+    const X=v=>90+v*60;
+    this.med=el('line',{x1:X(4.5),y1:158,x2:X(4.5),y2:286,stroke:C.orange,'stroke-width':3,class:'draw'},g);
+    this.q1=el('line',{x1:X(3),y1:158,x2:X(3),y2:286,stroke:C.green,'stroke-width':2,class:'draw'},g);
+    this.q3=el('line',{x1:X(6),y1:158,x2:X(6),y2:286,stroke:C.green,'stroke-width':2,class:'draw'},g);
+    this.box=el('rect',{x:X(3),y:172,width:X(6)-X(3),height:100,fill:C.greenLite,
+      stroke:C.green,'stroke-width':2,class:'fade'},g);
+    this.wL=el('line',{x1:X(3),y1:222,x2:X(1.4),y2:222,stroke:C.green,'stroke-width':2,class:'draw'},g);
+    this.wR=el('line',{x1:X(6),y1:222,x2:X(8.2),y2:222,stroke:C.green,'stroke-width':2,class:'draw'},g);
+    this.capL=el('line',{x1:X(1.4),y1:206,x2:X(1.4),y2:238,stroke:C.green,'stroke-width':2,class:'fade'},g);
+    this.capR=el('line',{x1:X(8.2),y1:206,x2:X(8.2),y2:238,stroke:C.green,'stroke-width':2,class:'fade'},g);
+    this.out=el('circle',{cx:X(12),cy:222,r:8,fill:C.green,class:'fade'},g);
+    this.labels=[
+      el('text',{x:X(3)-12,y:150,'text-anchor':'end','font-size':11,class:'fade'},g,'25th percentile'),
+      el('text',{x:X(4.5),y:122,'text-anchor':'middle','font-size':12,fill:C.orange,class:'fade'},g,'median'),
+      el('text',{x:X(6)+12,y:150,'text-anchor':'start','font-size':11,class:'fade'},g,'75th percentile'),
+      el('text',{x:(X(3)+X(6))/2,y:210,'text-anchor':'middle',class:'fade','font-size':11},g,'IQR'),
+      el('text',{x:X(1.4),y:268,'text-anchor':'middle',class:'fade','font-size':11},g,'1.5 × IQR'),
+      el('text',{x:X(12)+14,y:222,class:'fade','font-size':11},g,'outlier')
+    ];
+    this.label=el('text',{x:820,y:74,'text-anchor':'end',class:'big fade'},g,'boxplot');
+    reveals=[this.med,this.q1,this.q3,this.wL,this.wR].map(setLen);
+  },
+  play(root,at){
+    at(100,setLen(this.axisLine));
+    this.dots.forEach((d,i)=>at(180+i*170,()=>d.classList.add('on')));
+    at(1900,()=>{this.med.classList.add('on');this.labels[1].classList.add('on');});
+    at(2500,()=>{this.q1.classList.add('on');this.q3.classList.add('on');
+      this.labels[0].classList.add('on');this.labels[2].classList.add('on');});
+    at(3300,()=>{this.box.classList.add('on');this.labels[3].classList.add('on');});
+    at(4000,()=>{reveals[3]();reveals[4]();this.capL.classList.add('on');this.capR.classList.add('on');
+      this.labels[4].classList.add('on');});
+    at(4700,()=>{this.out.classList.add('on');this.labels[5].classList.add('on');});
+    at(5300,()=>this.label.classList.add('on'));
+  }
+};
+let reveals=[];
+
+/* 04 · VIOLIN ----------------------------------------------------- */
+REG.violin={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    const X=v=>110+v*55;
+    this.axisLine=axis(g,110,800,340,Array.from({length:12},(_,i)=>i+1)
+      .filter(v=>v%2===0).map(v=>({x:X(v),label:v})));
+    const vals=[2,2,3,3,4,4,4,5,5,6,7,8,10,11,11,12];
+    const bw=.95, xs=[], dens=[];
+    for(let v=1;v<=12.2;v+=.1){let s=0;vals.forEach(m=>s+=gauss(v,m,bw));xs.push(v);dens.push(s);}
+    const max=Math.max.apply(null,dens),center=200;
+    let d='M'+X(xs[0]).toFixed(1)+' '+center;
+    xs.forEach((v,i)=>{d+=' L'+X(v).toFixed(1)+' '+(center-dens[i]/max*112).toFixed(1);});
+    for(let i=xs.length-1;i>=0;i--){d+=' L'+X(xs[i]).toFixed(1)+' '+(center+dens[i]/max*112).toFixed(1);}
+    d+=' Z';
+    this.shape=el('path',{d:d,fill:C.green,opacity:.82,'stroke-width':0},g);
+    this.shape.style.transformOrigin='center';this.shape.style.transformBox='fill-box';
+    this.shape.style.transition='transform 1.3s cubic-bezier(.22,1,.36,1)';
+    this.shape.style.transform='scaleY(.02)';
+    this.mid=el('line',{x1:X(1),y1:center,x2:X(12),y2:center,stroke:'#FFF','stroke-width':1.5,opacity:.7,class:'fade'},g);
+    this.box=el('rect',{x:X(3.5),y:166,width:X(8)-X(3.5),height:68,fill:'#FFFFFF',fillOpacity:.24,
+      stroke:'#1B6339','stroke-width':2,class:'fade'},g);
+    this.med=el('line',{x1:X(5),y1:166,x2:X(5),y2:234,stroke:'#1B6339','stroke-width':3,class:'fade'},g);
+    this.wL=el('line',{x1:X(3.5),y1:200,x2:X(2.4),y2:200,stroke:'#1B6339','stroke-width':2,class:'fade'},g);
+    this.wR=el('line',{x1:X(8),y1:200,x2:X(9.5),y2:200,stroke:'#1B6339','stroke-width':2,class:'fade'},g);
+    this.note1=el('text',{x:X(2.4),y:62,class:'fade'},g,'KDE');
+    el('line',{x1:X(2.4)+22,y1:68,x2:X(2.4)+58,y2:112,stroke:C.soft,'stroke-width':1.4,class:'fade'},g);
+    this.note2=el('text',{x:X(8.4),y:292,class:'fade'},g,'Whiskers');
+    el('line',{x1:X(8.4),y1:284,x2:X(8.6),y2:214,stroke:C.soft,'stroke-width':1.4,class:'fade'},g);
+    this.label=el('text',{x:820,y:74,'text-anchor':'end',class:'big fade'},g,'violinplot');
+  },
+  play(root,at){
+    at(100,setLen(this.axisLine));
+    at(350,()=>{this.shape.style.transform='scaleY(1)';});
+    at(1500,()=>this.mid.classList.add('on'));
+    at(2000,()=>{this.box.classList.add('on');this.med.classList.add('on');});
+    at(2600,()=>{this.wL.classList.add('on');this.wR.classList.add('on');});
+    at(3200,()=>{this.note1.classList.add('on');this.note2.classList.add('on');});
+    at(3800,()=>this.label.classList.add('on'));
+  }
+};
+
+/* 05 · WATERFALL -------------------------------------------------- */
+REG.waterfall={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    const table=[['Coffee',[44,31,50,41,30]],['Juice',[21,12,28,38,35]],
+      ['Soda',[15,18,20,14,12]],['Tea',[38,29,39,26,11]]];
+    const cols=[190,246,302,358,414];
+    this.tHead=['Mon','Tue','Wed','Thurs','Fri'].map((h,i)=>
+      el('text',{x:cols[i],y:90,'text-anchor':'middle','font-size':12,fill:C.ink,class:'fade'},g,h));
+    this.tRows=table.map((row,r)=>{
+      const y=130+r*48,items=[];
+      items.push(el('text',{x:78,y:y+5,fill:C.ink,'font-size':13,class:'fade'},g,row[0]));
+      row[1].forEach((v,i)=>items.push(el('text',{x:cols[i],y:y+5,'text-anchor':'middle',
+        'font-size':13,fill:i===2&&r===0?C.orange:C.soft,class:'fade'},g,String(v))));
+      return items;
+    });
+    const totals=table.map(r=>r[1].reduce((a,b)=>a+b,0));
+    const cum=[0];totals.forEach(t=>cum.push(cum[cum.length-1]+t));
+    const total=cum[cum.length-1],sc=208/total;
+    this.bars=[];this.conns=[];this.labs=[];
+    totals.forEach((v,i)=>{
+      const x=510+i*68,top=340-cum[i+1]*sc,bot=340-cum[i]*sc;
+      const rect=el('rect',{x:x,y:340,width:50,height:0,fill:i%2?C.orange:'#EFA55F',class:'fade'},g);
+      rect.dataset.to=top;rect.dataset.h=(bot-top);
+      this.bars.push(rect);
+      if(i<totals.length-1){
+        const nx=510+(i+1)*68;
+        this.conns.push(el('line',{x1:x+50,y1:top,x2:nx,y2:top,stroke:C.soft,
+          'stroke-width':1.4,'stroke-dasharray':'4 4',class:'fade'},g));
+      }
+      this.labs.push(el('text',{x:x+25,y:top-10,'text-anchor':'middle','font-size':11,fill:C.ink,class:'fade'},g,String(v)));
+    });
+    this.totalBar=el('rect',{x:782,y:340,width:50,height:0,fill:C.ink,class:'fade'},g);
+    this.totalLab=el('text',{x:807,y:340-208*sc-12,'text-anchor':'middle',
+      'font-size':13,fill:C.ink,class:'fade'},g,String(total));
+    this.capTotal=el('text',{x:807,y:340-208*sc-34,'text-anchor':'middle','font-size':11,class:'fade'},g,'total');
+    this.label=el('text',{x:78,y:330,class:'big fade'},g,'waterfall');
+  },
+  play(root,at,animate){
+    this.tHead.forEach((n,i)=>at(150+i*120,()=>n.classList.add('on')));
+    this.tRows.forEach((row,r)=>row.forEach((n,i)=>at(500+r*230+i*45,()=>n.classList.add('on'))));
+    const start=550+this.tRows.length*230;
+    this.bars.forEach((bar,i)=>{
+      at(start+i*520,()=>{
+        bar.classList.add('on');
+        const h=Number(bar.dataset.h),top=Number(bar.dataset.to);
+        animate(520,p=>{bar.setAttribute('height',h*p);bar.setAttribute('y',340-h*p);});
+        this.labs[i].classList.add('on');
+      });
+      if(this.conns[i]) at(start+i*520+520,()=>this.conns[i].classList.add('on'));
+    });
+    at(start+4*520+250,()=>{
+      this.totalBar.classList.add('on');
+      animate(650,p=>{this.totalBar.setAttribute('height',208*p);this.totalBar.setAttribute('y',340-208*p);});
+      this.totalLab.classList.add('on');this.capTotal.classList.add('on');this.label.classList.add('on');
+    });
+  }
+};
+
+/* 06 · HEATMAP ---------------------------------------------------- */
+REG.heatmap={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    const vals=[[44,31,50,41,30],[21,12,28,38,35],[15,18,20,14,12],[38,29,39,26,11]];
+    const rows=['Coffee','Juice','Soda','Tea'],cols=['Mon','Tue','Wed','Thurs','Fri'];
+    const defs=el('defs',{},g),grad=el('linearGradient',{id:'hmgrad',x1:'0',y1:'1',x2:'0',y2:'0'},defs);
+    el('stop',{offset:'0%','stop-color':'#FFF0CF'},grad);el('stop',{offset:'50%','stop-color':'#F0A445'},grad);
+    el('stop',{offset:'100%','stop-color':'#8A2E0B'},grad);
+    cols.forEach((c,i)=>el('text',{x:255+i*86,y:82,'text-anchor':'middle',fill:C.ink,'font-size':12,class:'fade'},g,c));
+    rows.forEach((r,i)=>el('text',{x:196,y:130+i*64+5,'text-anchor':'end',fill:C.ink,'font-size':13,class:'fade'},g,r));
+    const mix=(a,b,t)=>Math.round(a+(b-a)*t);
+    this.cells=vals.map((row,r)=>row.map((v,i)=>{
+      const t=(v-10)/40;
+      const col='rgb('+mix(255,138,t)+','+mix(240,46,t)+','+mix(207,11,t)+')';
+      const rect=el('rect',{x:212+i*86,y:96+r*64,width:80,height:58,fill:col,class:'fade'},g);
+      rect.style.transformOrigin='center';rect.style.transformBox='fill-box';
+      rect.style.transform='scale(.7)';rect.style.transition='transform .5s cubic-bezier(.22,1,.36,1),opacity .4s';
+      const txt=el('text',{x:252+i*86,y:130+r*64+5,'text-anchor':'middle',
+        fill:t>.55?'#FFF7EA':C.ink,'font-size':13,class:'fade'},g,String(v));
+      return {rect,txt};
+    }));
+    this.bar=el('rect',{x:700,y:96,width:24,height:256,fill:'url(#hmgrad)',class:'fade'},g);
+    this.barLabels=[50,40,30,20,10].map((v,i)=>
+      el('text',{x:734,y:104+i*62,'font-size':11,class:'fade'},g,String(v)));
+    this.label=el('text',{x:78,y:330,class:'big fade'},g,'heatmap');
+  },
+  play(root,at){
+    this.cells.forEach((row,r)=>row.forEach((cell,i)=>{
+      at(200+r*380+i*95,()=>{cell.rect.classList.add('on');cell.rect.style.transform='scale(1)';
+        cell.txt.classList.add('on');});
+    }));
+    at(1900,()=>{this.bar.classList.add('on');this.barLabels.forEach(n=>n.classList.add('on'));
+      this.label.classList.add('on');});
+  }
+};
+
+/* 07 · STRIP PLOT ------------------------------------------------- */
+REG.strip={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    this.axisLine=axis(g,90,810,340,[0,1,2,3,4,5,6,7,8,9].map(v=>({x:90+v*80,label:v})));
+    const data=[4,5,1,2,1,4,7,3];
+    const jit=[18,-24,32,-18,-34,24,-26,14];
+    this.dots=data.map((v,i)=>{
+      const wrap=el('g',{},g);
+      el('circle',{cx:0,cy:0,r:12,fill:C.green,stroke:'#FFF','stroke-width':2},wrap);
+      wrap.style.transform='translate('+(90+v*80)+'px,340px)';
+      wrap.style.opacity='0';
+      wrap.style.transition='opacity .3s,transform .8s cubic-bezier(.22,1,.36,1)';
+      wrap.dataset.y=jit[i];wrap.dataset.x=90+v*80;
+      return wrap;
+    });
+    this.x=el('text',{x:170,y:288,'text-anchor':'middle',fill:C.red,'font-size':30,class:'fade'},g,'×');
+    this.note=el('text',{x:170,y:250,'text-anchor':'middle',fill:C.red,'font-size':11,class:'fade'},g,'overlap');
+    this.label=el('text',{x:820,y:74,'text-anchor':'end',class:'big fade'},g,'jitter');
+  },
+  play(root,at){
+    at(100,setLen(this.axisLine));
+    this.dots.forEach((d,i)=>at(260+i*230,()=>{d.style.opacity='1';}));
+    at(260+4*230+300,()=>{this.x.classList.add('on');this.note.classList.add('on');});
+    at(260+8*230+500,()=>{
+      this.x.classList.remove('on');this.note.classList.remove('on');
+      this.dots.forEach((d,i)=>{
+        d.style.transform='translate('+d.dataset.x+'px,'+(340+Number(d.dataset.y))+'px)';
+      });
+      this.label.classList.add('on');
+    });
+  }
+};
+
+/* 08 · SWARM PLOT ------------------------------------------------- */
+REG.swarm={
+  init(root){
+    const g=root.querySelector('.plot-svg');clear(g);
+    this.axisLine=axis(g,90,810,340,[0,1,2,3,4,5,6,7,8].map(v=>({x:90+v*80,label:v})));
+    const data=[1,1,1,1,1,2,2,3,4,4,4,4,5,5,7];
+    const counts={};data.forEach(v=>counts[v]=(counts[v]||0)+1);
+    const seen={},jitter=[-52,46,-18,64,-36,28,-30,12,-46,54,-12,36,-24,18,40];
+    this.dots=data.map((v,i)=>{
+      const k=seen[v]||0;seen[v]=k+1;
+      const finalY=205+(k-(counts[v]-1)/2)*34;
+      const startY=205+jitter[i];
+      const wrap=el('g',{},g);
+      el('circle',{cx:0,cy:0,r:12,fill:C.green,stroke:'#FFF','stroke-width':2},wrap);
+      wrap.style.transform='translate('+(90+v*80)+'px,'+startY+'px)';
+      wrap.style.opacity='0';
+      wrap.style.transition='opacity .3s,transform 1s cubic-bezier(.22,1,.36,1)';
+      wrap.dataset.y=finalY;wrap.dataset.x=90+v*80;
+      return wrap;
+    });
+    this.label=el('text',{x:820,y:74,'text-anchor':'end',class:'big fade'},g,'swarmplot');
+  },
+  play(root,at){
+    at(100,setLen(this.axisLine));
+    this.dots.forEach((d,i)=>at(200+i*90,()=>{d.style.opacity='1';}));
+    at(200+this.dots.length*90+250,()=>{
+      this.dots.forEach(d=>{d.style.transform='translate('+d.dataset.x+'px,'+d.dataset.y+'px)';});
+      this.label.classList.add('on');
+    });
+  }
+};
+
+/* --------------------------- runner ------------------------------ */
+const gens=new WeakMap(),timers=new WeakMap();
+function play(name,root){
+  const gen=(gens.get(root)||0)+1;gens.set(root,gen);
+  (timers.get(root)||[]).forEach(clearTimeout);timers.set(root,[]);
+  const reg=REG[name];reg.init(root);
+  const at=(ms,fn)=>timers.get(root).push(setTimeout(()=>{if(gens.get(root)===gen)fn();},REDUCED?0:ms));
+  const animate=(dur,update)=>{
+    const t0=performance.now();
+    const step=now=>{
+      if(gens.get(root)!==gen)return;
+      const p=Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-p,3);
+      update(e);if(p<1)requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  reg.play(root,at,animate);
+}
+
+document.querySelectorAll('.stage').forEach(stage=>{
+  const name=stage.dataset.anim;
+  play(name,stage);
+  stage.querySelector('.replay').addEventListener('click',()=>play(name,stage));
+});
+
+if(REDUCED){document.querySelectorAll('.stage').forEach(s=>play(s.dataset.anim,s));}
+else{
+  const seen=new WeakSet();
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting&&!seen.has(e.target)){seen.add(e.target);play(e.target.dataset.anim,e.target);}
+    });
+  },{threshold:.35});
+  document.querySelectorAll('.stage').forEach(s=>io.observe(s));
+
+  const links=[...document.querySelectorAll('.rail a')];
+  const io2=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+      }
+    });
+  },{rootMargin:'-15% 0px -70% 0px'});
+  document.querySelectorAll('.plot').forEach(p=>io2.observe(p));
+}
+})();
+</script>
+</body>
+</html>

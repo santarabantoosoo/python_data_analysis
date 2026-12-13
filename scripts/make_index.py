@@ -37,6 +37,21 @@ def render(folder: Path, title: str) -> str:
         groups.setdefault(key, []).append(nb)
 
     rows = []
+
+    # Standalone HTML lesson pages live beside the notebooks and are served by
+    # GitHub Pages next to this index. Link them first so they are easy to find.
+    pages = [p for p in sorted(folder.glob("*.html")) if p.name != "index.html"]
+    if pages:
+        rows.append('<h2>Interactive pages</h2>')
+        rows.append('<ul>')
+        for page in pages:
+            rows.append(
+                f'<li><a href="{html.escape(page.name)}">'
+                f'<span class="pg" aria-hidden="true">🌐</span>'
+                f'{html.escape(pretty(page.stem))}</a></li>'
+            )
+        rows.append('</ul>')
+
     for key in sorted(groups, key=lambda k: (k != "", k)):
         if key:
             rows.append(f'<h2>{html.escape(key.capitalize())}</h2>')
@@ -71,6 +86,7 @@ def render(folder: Path, title: str) -> str:
           border-radius: 12px; padding: 12px 14px; }}
   li a:hover {{ border-color: #22d3ee; }}
   li a img {{ flex: 0 0 auto; }}
+  li a .pg {{ flex: 0 0 auto; width: 20px; text-align: center; }}
 </style>
 </head>
 <body>
