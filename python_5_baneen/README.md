@@ -99,6 +99,14 @@ Task 3 - Keep going + your limit
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/00-start-here.ipynb)
 Start here - track overview and links
 
+### Custom Plotly notebooks
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/Plotly_first_steps.ipynb)
+Plotly first steps - load the libraries and datasets, then explore the penguins with histograms, a box plot and a violin plot
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/Plotly_uni_bivariate.ipynb)
+Plotly univariate & bivariate - histograms, box plots, violins, pie, line, heatmap and scatter; includes the same libraries and datasets loaded in the first notebook
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santarabantoosoo/python_data_analysis/blob/main/python_5_baneen/l7/c1-ch1-introduction-to-plotly.ipynb)
 C1 Ch1 - Introduction to Plotly
 
